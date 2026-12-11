@@ -1,0 +1,3649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>insight india NETWORK — Field Force CRM & Offline Data Portal</title>
+
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            iosBg: '#F2F2F7',
+            iosCard: '#FFFFFF',
+            iosBlue: '#007AFF',
+            iosGreen: '#34C759',
+            iosRed: '#FF3B30',
+            iosOrange: '#FF9500',
+            iosPurple: '#AF52DE',
+            iosGray: '#8E8E93',
+          },
+          boxShadow: {
+            ios: '0 4px 20px -2px rgba(0, 0, 0, 0.06)',
+            iosFloat: '0 10px 25px -5px rgba(0, 122, 255, 0.25)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Offline IndexedDB Storage Engine (LocalForage) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/localforage/1.10.0/localforage.min.js"></script>
+
+  <!-- Chart.js for Automated & Customized Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- SheetJS (XLSX) for Excel Export -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <!-- PptxGenJS for PowerPoint Export with 4 GPS Photos per Slide -->
+  <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+
+  <!-- Supabase JS Client (Cloud Database Sync) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    body {
+      background-color: #F2F2F7;
+      color: #1C1C1E;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    /* Exact Insight India Network Brand Wordmark Styling */
+    .iin-brand-wordmark {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-weight: 800;
+      letter-spacing: -0.045em;
+      line-height: 0.95;
+      color: #333333;
+      display: inline-flex;
+      align-items: baseline;
+    }
+
+    .iin-gradient-n {
+      background: linear-gradient(155deg, #00D2FF 0%, #3B82F6 35%, #7C3AED 72%, #EC4899 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      color: transparent;
+      display: inline-block;
+    }
+
+    .iin-brand-subtext {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.36em;
+      color: #333333;
+      line-height: 1;
+      text-transform: uppercase;
+      margin-right: -0.36em;
+    }
+
+    /* Custom iOS Glassmorphism Header */
+    .ios-glass {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+    }
+
+    /* iOS Toggle Switch */
+    .ios-switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+    .ios-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .ios-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #E5E5EA;
+      transition: .25s cubic-bezier(0.4, 0, 0.2, 1);
+      border-radius: 34px;
+    }
+    .ios-slider:before {
+      position: absolute;
+      content: "";
+      height: 22px;
+      width: 22px;
+      left: 2px;
+      bottom: 2px;
+      background-color: white;
+      transition: .25s cubic-bezier(0.4, 0, 0.2, 1);
+      border-radius: 50%;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    input:checked + .ios-slider {
+      background-color: #34C759;
+    }
+    input:checked + .ios-slider:before {
+      transform: translateX(20px);
+    }
+
+    /* Hide scrollbars cleanly where appropriate */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Smooth View Transitions */
+    .fade-in {
+      animation: fadeIn 0.24s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* iOS Night / Dark Mode Theme Overrides */
+    body.dark-theme {
+      background-color: #000000;
+      color: #F5F5F7;
+    }
+    body.dark-theme .ios-glass {
+      background: rgba(28, 28, 30, 0.88);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    body.dark-theme .bg-white {
+      background-color: #1C1C1E !important;
+      border-color: rgba(255, 255, 255, 0.1) !important;
+    }
+    body.dark-theme .bg-iosBg,
+    body.dark-theme .bg-iosBg\/80,
+    body.dark-theme .bg-iosBg\/50 {
+      background-color: #2C2C2E !important;
+      color: #F5F5F7 !important;
+    }
+    body.dark-theme .text-gray-900,
+    body.dark-theme .text-gray-800 {
+      color: #F5F5F7 !important;
+    }
+    body.dark-theme .text-gray-700,
+    body.dark-theme .text-gray-600 {
+      color: #D1D1D6 !important;
+    }
+    body.dark-theme .text-gray-500,
+    body.dark-theme .text-gray-400 {
+      color: #8E8E93 !important;
+    }
+    body.dark-theme .border-gray-100,
+    body.dark-theme .border-gray-200,
+    body.dark-theme .border-gray-200\/70 {
+      border-color: rgba(255, 255, 255, 0.1) !important;
+    }
+    body.dark-theme .divide-gray-100 > :not([hidden]) ~ :not([hidden]),
+    body.dark-theme .divide-gray-200\/70 > :not([hidden]) ~ :not([hidden]) {
+      border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    body.dark-theme input,
+    body.dark-theme select {
+      background-color: #2C2C2E !important;
+      color: #FFFFFF !important;
+    }
+    body.dark-theme tr:hover {
+      background-color: rgba(255, 255, 255, 0.05) !important;
+    }
+    body.dark-theme .iin-brand-wordmark,
+    body.dark-theme .iin-brand-subtext {
+      color: #F5F5F7 !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-iosBlue selection:text-white">
+
+  <!-- GLOBAL TOP STATUS & NAVIGATION BAR -->
+  <header class="ios-glass sticky top-0 z-40 px-4 py-2.5">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
+      <!-- Left: Back / Brand -->
+      <div class="flex items-center gap-2.5">
+        <button id="global-home-btn" onclick="navigateTo('landing')" class="hidden items-center gap-1.5 text-iosBlue font-semibold text-sm px-2.5 py-1.5 rounded-full hover:bg-blue-50 active:scale-95 transition">
+          <i class="fa-solid fa-chevron-left text-xs"></i>
+          <span>Home</span>
+        </button>
+
+        <!-- Brand Logo Component -->
+        <div onclick="navigateTo('landing')" class="cursor-pointer select-none inline-flex flex-col items-end py-0.5">
+          <div class="iin-brand-wordmark text-[20px] sm:text-[23px]">
+            <span>i</span><span class="iin-gradient-n">n</span><span>sight&nbsp;india</span>
+          </div>
+          <span class="iin-brand-subtext text-[7px] sm:text-[8px] mt-0.5">NETWORK</span>
+        </div>
+      </div>
+
+      <!-- Right: Offline / Sync Engine Pill & Simulator -->
+      <div class="flex items-center gap-2">
+        <!-- Offline Sync Queue Counter -->
+        <button onclick="manualSyncNow()" id="sync-status-pill" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 transition active:scale-95">
+          <span id="network-dot" class="w-2 h-2 rounded-full bg-iosGreen animate-pulse"></span>
+          <span id="network-label">Online • Synced</span>
+        </button>
+
+        <!-- Night / Day Theme Toggle -->
+        <button onclick="toggleNightTheme()" id="theme-toggle-btn" title="Switch Night / Day Theme" class="p-2 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs transition active:scale-95">
+          <i id="theme-toggle-icon" class="fa-solid fa-moon"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOAST NOTIFICATION BANNER -->
+  <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 py-6 pb-24">
+
+    <!-- =========================================================================
+         VIEW 1: LANDING SCREEN (2 MAIN BOXES)
+    ========================================================================== -->
+    <section id="view-landing" class="fade-in max-w-3xl mx-auto pt-4 sm:pt-10">
+      <div class="text-center mb-8 sm:mb-12 flex flex-col items-center">
+        <!-- Large Centered Exact Brand Logo -->
+        <div class="bg-white px-7 py-5 rounded-[28px] shadow-ios border border-gray-100 inline-flex flex-col items-end select-none">
+          <div class="iin-brand-wordmark text-[34px] sm:text-[48px]">
+            <span>i</span><span class="iin-gradient-n">n</span><span>sight&nbsp;india</span>
+          </div>
+          <span class="iin-brand-subtext text-[11px] sm:text-[14px] mt-1">NETWORK</span>
+        </div>
+      </div>
+
+      <!-- 2 MAIN BOXES AS REQUESTED -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <!-- BOX 1: ADMIN PANEL (Username: Admin, Password: 8121) -->
+        <div onclick="openAdminPanel()" class="group cursor-pointer bg-white rounded-[24px] p-6 sm:p-8 shadow-ios hover:shadow-xl border border-gray-100 active:scale-[0.98] transition-all duration-200 flex flex-col justify-between relative overflow-hidden">
+          <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-blue-50 group-hover:scale-110 transition-transform"></div>
+          <div>
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center text-2xl shadow-iosFloat mb-5">
+              <i class="fa-solid fa-sliders"></i>
+            </div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-iosBlue bg-blue-50 px-2.5 py-0.5 rounded-full">Admin Login</span>
+            </div>
+            <h3 class="text-xl sm:text-2xl font-bold text-gray-900 mt-1">Admin Panel</h3>
+          </div>
+          <div class="mt-6 pt-4 border-t border-gray-100 flex items-center justify-between text-iosBlue font-semibold text-sm">
+            <span>Admin Login</span>
+            <span class="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center group-hover:translate-x-1 transition-transform">
+              <i class="fa-solid fa-arrow-right text-xs"></i>
+            </span>
+          </div>
+        </div>
+
+        <!-- BOX 2: FIELD TEAM PORTAL -->
+        <div onclick="openFieldPortal()" class="group cursor-pointer bg-white rounded-[24px] p-6 sm:p-8 shadow-ios hover:shadow-xl border border-gray-100 active:scale-[0.98] transition-all duration-200 flex flex-col justify-between relative overflow-hidden">
+          <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-emerald-50 group-hover:scale-110 transition-transform"></div>
+          <div>
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-2xl shadow-lg shadow-emerald-500/25 mb-5">
+              <i class="fa-solid fa-mobile-screen-button"></i>
+            </div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">Team Login</span>
+            </div>
+            <h3 class="text-xl sm:text-2xl font-bold text-gray-900 mt-1">Field Team Portal</h3>
+          </div>
+          <div class="mt-6 pt-4 border-t border-gray-100 flex items-center justify-between text-emerald-600 font-semibold text-sm">
+            <span>Field Team Login</span>
+            <span class="w-8 h-8 rounded-full bg-emerald-50 flex items-center justify-center group-hover:translate-x-1 transition-transform">
+              <i class="fa-solid fa-arrow-right text-xs"></i>
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         VIEW 2: ADMIN PANEL ("INSIGHT INDIA NETWORK")
+    ========================================================================== -->
+    <section id="view-admin" class="hidden fade-in">
+
+      <!-- ADMIN LOGIN SCREEN (Username: Admin, Password: 8121) -->
+      <div id="admin-login-card" class="max-w-md mx-auto bg-white rounded-[28px] p-6 sm:p-8 shadow-ios mt-4">
+        <div class="flex flex-col items-center mb-4">
+          <div class="inline-flex flex-col items-end select-none mb-2">
+            <div class="iin-brand-wordmark text-[26px] sm:text-[30px]">
+              <span>i</span><span class="iin-gradient-n">n</span><span>sight&nbsp;india</span>
+            </div>
+            <span class="iin-brand-subtext text-[9.5px] sm:text-[10.5px] mt-0.5">NETWORK</span>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-iosBlue text-[10px] font-bold uppercase tracking-wider">Admin Authentication</span>
+        </div>
+        <h2 class="text-xl font-extrabold text-center text-gray-900">Admin Panel Login</h2>
+        <p class="text-xs sm:text-sm text-center text-gray-500 mt-1 mb-6">Enter administrator credentials to access workspace</p>
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Admin Username</label>
+            <input type="text" id="admin-login-username" placeholder="Enter Admin username" class="w-full px-4 py-3.5 rounded-2xl bg-iosBg text-sm font-semibold outline-none focus:ring-2 focus:ring-iosBlue focus:bg-white transition" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Password</label>
+            <input type="password" id="admin-login-password" onkeydown="if(event.key==='Enter') handleAdminLogin()" placeholder="Enter password" class="w-full px-4 py-3.5 rounded-2xl bg-iosBg text-sm font-semibold outline-none focus:ring-2 focus:ring-iosBlue focus:bg-white transition" />
+          </div>
+
+          <button onclick="handleAdminLogin()" class="w-full py-3.5 rounded-2xl bg-iosBlue hover:bg-blue-600 text-white font-bold text-base shadow-iosFloat active:scale-[0.98] transition">
+            Unlock Admin Panel
+          </button>
+        </div>
+      </div>
+
+      <!-- ADMIN AUTHENTICATED WORKSPACE -->
+      <div id="admin-workspace" class="hidden">
+        <!-- Admin Header Banner -->
+        <div class="bg-white rounded-[22px] p-4 sm:p-5 shadow-ios mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2 mb-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-iosBlue text-[11px] font-bold">ADMIN CONSOLE</span>
+              <button onclick="logoutAdminPanel()" class="px-2.5 py-0.5 rounded-full bg-red-50 hover:bg-red-100 text-iosRed text-[11px] font-bold transition">
+                <i class="fa-solid fa-right-from-bracket mr-1"></i>Logout
+              </button>
+            </div>
+            <!-- Exact Admin Heading Brand Logo -->
+            <div class="inline-flex flex-col items-end select-none">
+              <div class="iin-brand-wordmark text-[28px] sm:text-[34px]">
+                <span>i</span><span class="iin-gradient-n">n</span><span>sight&nbsp;india</span>
+              </div>
+              <span class="iin-brand-subtext text-[10px] sm:text-[11.5px] mt-0.5">NETWORK</span>
+            </div>
+          </div>
+
+          <!-- iOS Segmented Control Tabs (A, B, C, D) -->
+          <div class="bg-iosBg p-1 rounded-2xl grid grid-cols-2 sm:grid-cols-4 gap-1 w-full sm:w-auto min-w-[340px]">
+            <button onclick="switchAdminTab('create')" id="admin-tab-btn-create" class="admin-tab-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-gray-900 shadow-sm transition">
+              A. Form Create
+            </button>
+            <button onclick="switchAdminTab('data')" id="admin-tab-btn-data" class="admin-tab-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-gray-500 hover:text-gray-900 transition">
+              B. Data
+            </button>
+            <button onclick="switchAdminTab('analytics')" id="admin-tab-btn-analytics" class="admin-tab-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-gray-500 hover:text-gray-900 transition">
+              C. Analytics
+            </button>
+            <button onclick="switchAdminTab('forms')" id="admin-tab-btn-forms" class="admin-tab-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-gray-500 hover:text-gray-900 transition">
+              D. Forms & Teams
+            </button>
+          </div>
+        </div>
+
+        <!-- -----------------------------------------------------------------------
+             ADMIN TAB A: FORM CREATE
+        ------------------------------------------------------------------------ -->
+        <div id="admin-tab-create" class="fade-in grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left Column: Form Details & Add Question Card -->
+          <div class="lg:col-span-5 space-y-5">
+            <div class="bg-white rounded-[22px] p-5 shadow-ios">
+              <h2 class="text-base font-bold text-gray-900 mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-folder-plus text-iosBlue"></i>
+                <span>1. Campaign / Activity Details</span>
+              </h2>
+              <div class="space-y-3">
+                <div>
+                  <label class="block text-xs font-semibold text-gray-500 mb-1">Activity Name *</label>
+                  <input type="text" id="builder-activity-name" placeholder="e.g., Hyderabad Mall Activation" class="w-full px-3.5 py-2.5 rounded-xl bg-iosBg border border-transparent focus:border-iosBlue focus:bg-white text-sm font-medium outline-none transition" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-gray-500 mb-1">Activity Description / Location</label>
+                  <input type="text" id="builder-activity-desc" placeholder="e.g., Weekend Consumer Lead Drive" class="w-full px-3.5 py-2.5 rounded-xl bg-iosBg border border-transparent focus:border-iosBlue focus:bg-white text-sm outline-none transition" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Add Field Card -->
+            <div class="bg-white rounded-[22px] p-5 shadow-ios">
+              <h2 class="text-base font-bold text-gray-900 mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-plus-circle text-iosGreen"></i>
+                <span>2. Add Form Field</span>
+              </h2>
+
+              <div class="space-y-3.5">
+                <div>
+                  <label class="block text-xs font-semibold text-gray-500 mb-1">Question / Field Label *</label>
+                  <input type="text" id="field-label-input" placeholder="e.g., Customer Name, Lead Status, Shop Photo" class="w-full px-3.5 py-2.5 rounded-xl bg-iosBg border border-transparent focus:border-iosBlue focus:bg-white text-sm outline-none transition" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-gray-500 mb-1">Field Input Type</label>
+                  <select id="field-type-select" onchange="toggleOptionsInput()" class="w-full px-3.5 py-2.5 rounded-xl bg-iosBg border border-transparent focus:border-iosBlue focus:bg-white text-sm font-medium outline-none transition">
+                    <option value="text">Textbox (Single Line Text)</option>
+                    <option value="number">Number (Phone / Age / Quantity)</option>
+                    <option value="radio">Radio Buttons (Single Choice - e.g. Hot/Warm/Cold)</option>
+                    <option value="checkbox">Checkboxes (Multiple Choice)</option>
+                    <option value="gps_photo">GPS Photo Upload (Auto Lat/Lng + Timestamp)</option>
+                    <option value="video">Video Upload (Field Clip)</option>
+                  </select>
+                </div>
+
+                <!-- Options input for Radio / Checkbox -->
+                <div id="field-options-wrapper" class="hidden">
+                  <label class="block text-xs font-semibold text-gray-500 mb-1">Options (Comma Separated) *</label>
+                  <input type="text" id="field-options-input" placeholder="e.g., Hot, Warm, Cold" class="w-full px-3.5 py-2.5 rounded-xl bg-iosBg border border-transparent focus:border-iosBlue focus:bg-white text-sm outline-none transition" />
+                  <p class="text-[11px] text-gray-400 mt-1">Tip: Enable "Summary Option" below to auto-count each option in Evening Report.</p>
+                </div>
+
+                <!-- 3 Special Toggles: Mandatory, Summary Option, Default Option -->
+                <div class="bg-iosBg rounded-2xl p-3.5 space-y-3 divide-y divide-gray-200/70">
+                  <!-- Mandatory -->
+                  <div class="flex items-center justify-between pt-0.5">
+                    <div>
+                      <p class="text-sm font-semibold text-gray-800">Mandatory Option</p>
+                      <p class="text-[11px] text-gray-500">Field team must fill before submitting</p>
+                    </div>
+                    <label class="ios-switch">
+                      <input type="checkbox" id="field-mandatory-toggle" checked>
+                      <span class="ios-slider"></span>
+                    </label>
+                  </div>
+
+                  <!-- Summary Option -->
+                  <div class="flex items-center justify-between pt-3">
+                    <div>
+                      <p class="text-sm font-semibold text-gray-800 flex items-center gap-1.5">
+                        <span>Summary Option</span>
+                        <span class="px-1.5 py-0.5 text-[10px] bg-purple-100 text-iosPurple rounded font-bold">EVENING REPORT</span>
+                      </p>
+                      <p class="text-[11px] text-gray-500">Count values (e.g. Hot/Warm/Cold) in Evening Report</p>
+                    </div>
+                    <label class="ios-switch">
+                      <input type="checkbox" id="field-summary-toggle">
+                      <span class="ios-slider"></span>
+                    </label>
+                  </div>
+
+                  <!-- Default Option -->
+                  <div class="flex items-center justify-between pt-3">
+                    <div>
+                      <p class="text-sm font-semibold text-gray-800 flex items-center gap-1.5">
+                        <span>Default Option</span>
+                        <span class="px-1.5 py-0.5 text-[10px] bg-amber-100 text-amber-700 rounded font-bold">ONCE PER SHIFT</span>
+                      </p>
+                      <p class="text-[11px] text-gray-500">Asked once after login, auto-filled on next forms</p>
+                    </div>
+                    <label class="ios-switch">
+                      <input type="checkbox" id="field-default-toggle">
+                      <span class="ios-slider"></span>
+                    </label>
+                  </div>
+                </div>
+
+                <button onclick="addFieldToBuilder()" class="w-full py-3 rounded-xl bg-gray-900 hover:bg-black text-white font-semibold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition">
+                  <i class="fa-solid fa-plus"></i>
+                  <span>Add Question to Form</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Live Form Structure Preview & Save -->
+          <div class="lg:col-span-7">
+            <div class="bg-white rounded-[22px] p-5 shadow-ios min-h-[420px] flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between pb-3 mb-4 border-b border-gray-100">
+                  <div>
+                    <h2 class="text-base font-bold text-gray-900">Form Structure Preview</h2>
+                    <p class="text-xs text-gray-500">Review Default Shift questions vs. Repeat Lead questions</p>
+                  </div>
+                  <span id="builder-field-count" class="px-3 py-1 rounded-full bg-iosBg text-xs font-bold text-gray-700">0 Fields</span>
+                </div>
+
+                <div id="builder-fields-list" class="space-y-2.5">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
+
+              <div class="mt-6 pt-4 border-t border-gray-100 flex flex-col sm:flex-row gap-3">
+                <button onclick="clearBuilder()" class="px-4 py-3 rounded-xl bg-iosBg hover:bg-gray-200 text-gray-700 font-semibold text-sm transition">
+                  Reset Builder
+                </button>
+                <button onclick="saveCustomForm()" class="flex-1 py-3 px-6 rounded-xl bg-iosBlue hover:bg-blue-600 text-white font-bold text-sm shadow-iosFloat flex items-center justify-center gap-2 active:scale-[0.98] transition">
+                  <i class="fa-solid fa-check-circle"></i>
+                  <span>Publish Form & Generate Team Access</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- -----------------------------------------------------------------------
+             ADMIN TAB B: DATA (TABLE WISE LIKE FIELD PORTAL + EXPORTS)
+        ------------------------------------------------------------------------ -->
+        <div id="admin-tab-data" class="hidden fade-in space-y-6">
+          <!-- Top Filter & Export Action Bar -->
+          <div class="bg-white rounded-[22px] p-4 sm:p-5 shadow-ios space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div class="flex flex-col sm:flex-row gap-3 flex-1">
+                <!-- Activity Name Wise Filter -->
+                <div class="sm:w-64">
+                  <label class="block text-[11px] font-bold uppercase text-gray-400 mb-1">Filter by Activity Name</label>
+                  <select id="admin-data-activity-filter" onchange="handleAdminDataSearchInput()" class="w-full px-3.5 py-2.5 rounded-xl bg-iosBg text-sm font-semibold text-gray-800 outline-none focus:ring-2 focus:ring-iosBlue">
+                    <option value="ALL">All Activities</option>
+                  </select>
+                </div>
+
+                <!-- Search Option with Live Matching Suggestions -->
+                <div class="flex-1 relative">
+                  <label class="block text-[11px] font-bold uppercase text-gray-400 mb-1">Search Records</label>
+                  <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                    <input type="text" id="admin-data-search" autocomplete="off" onfocus="handleAdminDataSearchInput()" oninput="handleAdminDataSearchInput()" placeholder="Search promoter, team, answers, GPS coordinates..." class="w-full pl-9 pr-9 py-2.5 rounded-xl bg-iosBg text-sm outline-none focus:ring-2 focus:ring-iosBlue focus:bg-white transition" />
+                    <button type="button" id="admin-search-clear-btn" onclick="clearAdminDataSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 text-xs">
+                      <i class="fa-solid fa-circle-xmark"></i>
+                    </button>
+                  </div>
+                  <!-- Live Suggestions Dropdown from Present Data -->
+                  <div id="admin-search-suggestions" class="hidden absolute left-0 right-0 mt-1.5 bg-white rounded-2xl shadow-xl border border-gray-200 z-30 max-h-56 overflow-y-auto divide-y divide-gray-100"></div>
+                </div>
+              </div>
+
+              <!-- Export Buttons: Excel & PPT with 4 GPS Photos -->
+              <div class="flex items-end gap-2.5 pt-2 md:pt-5">
+                <button onclick="exportToExcel()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm active:scale-95 transition">
+                  <i class="fa-solid fa-file-excel"></i>
+                  <span>Download Excel</span>
+                </button>
+                <button onclick="exportToPPTWith4Photos()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm active:scale-95 transition">
+                  <i class="fa-solid fa-file-powerpoint"></i>
+                  <span>PPT Download</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ON-GROUND SUBMISSIONS DATA TABLE (TABLE-WISE LIKE FIELD PORTAL) -->
+          <div class="bg-white rounded-[22px] p-5 shadow-ios">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-base font-bold text-gray-900">On-Ground Collected Records</h3>
+                <p class="text-xs text-gray-500">Structured table view with inline Edit & Delete</p>
+              </div>
+              <span id="admin-records-badge" class="px-3 py-1 rounded-full bg-blue-50 text-iosBlue text-xs font-bold">0 Records</span>
+            </div>
+
+            <div id="admin-data-table-container" class="overflow-x-auto border border-gray-100 rounded-2xl">
+              <!-- Populated dynamically with structured columns -->
+            </div>
+          </div>
+        </div>
+
+        <!-- -----------------------------------------------------------------------
+             ADMIN TAB C: ANALYTICS (GRAPHS, CHARTS & PIVOT TABLE)
+        ------------------------------------------------------------------------ -->
+        <div id="admin-tab-analytics" class="hidden fade-in space-y-6">
+          <!-- Activity Filter for Analytics -->
+          <div class="bg-white rounded-[22px] p-4 sm:p-5 shadow-ios flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-gray-900">Campaign Analytics & Pivot Reports</h3>
+              <p class="text-xs text-gray-500">Filter by Activity Name to inspect automated charts and pivot tables</p>
+            </div>
+            <div class="sm:w-72">
+              <select id="admin-analytics-activity-filter" onchange="syncAnalyticsActivityFilter(this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-iosBg text-sm font-semibold text-gray-800 outline-none focus:ring-2 focus:ring-iosBlue">
+                <option value="ALL">All Activities</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- AUTOMATED & CUSTOMIZED CHARTS + PIVOT TABLE -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Automated & Custom Chart Builder -->
+            <div class="lg:col-span-6 bg-white rounded-[22px] p-5 shadow-ios flex flex-col justify-between">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <div>
+                    <h3 class="text-base font-bold text-gray-900">Visual Analytics & Graphs</h3>
+                    <p class="text-xs text-gray-500">Automated & customized breakdown</p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <select id="chart-field-select" onchange="updateAdminChart()" class="px-2.5 py-1.5 rounded-lg bg-iosBg text-xs font-semibold text-gray-700 outline-none">
+                      <option value="activityName">Group by: Activity</option>
+                    </select>
+                    <select id="chart-type-select" onchange="updateAdminChart()" class="px-2.5 py-1.5 rounded-lg bg-iosBg text-xs font-semibold text-gray-700 outline-none">
+                      <option value="bar">Bar Chart</option>
+                      <option value="doughnut">Donut Chart</option>
+                      <option value="line">Trend Line</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="relative h-64 w-full">
+                  <canvas id="admin-analytics-chart"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive Pivot Table -->
+            <div class="lg:col-span-6 bg-white rounded-[22px] p-5 shadow-ios">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                  <h3 class="text-base font-bold text-gray-900">Dynamic Pivot Table</h3>
+                  <p class="text-xs text-gray-500">Cross-tabulate Row vs. Column fields</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <select id="pivot-row-select" onchange="renderPivotTable()" class="px-2.5 py-1.5 rounded-lg bg-iosBg text-xs font-semibold text-gray-700 outline-none">
+                    <option value="promoterName">Row: Promoter</option>
+                    <option value="activityName">Row: Activity</option>
+                    <option value="teamUsername">Row: Team ID</option>
+                  </select>
+                  <select id="pivot-col-select" onchange="renderPivotTable()" class="px-2.5 py-1.5 rounded-lg bg-iosBg text-xs font-semibold text-gray-700 outline-none">
+                    <option value="activityName">Col: Activity</option>
+                  </select>
+                </div>
+              </div>
+              <div id="pivot-table-container" class="overflow-x-auto max-h-64 border border-gray-100 rounded-xl">
+                <!-- Pivot table rendered here -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- -----------------------------------------------------------------------
+             ADMIN TAB D: CREATED FORMS LIST & TEAM CREDENTIALS
+        ------------------------------------------------------------------------ -->
+        <div id="admin-tab-forms" class="hidden fade-in grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Created Forms List -->
+          <div class="lg:col-span-6 bg-white rounded-[22px] p-5 shadow-ios">
+            <h3 class="text-base font-bold text-gray-900 mb-1">Created Forms (Activity Wise)</h3>
+            <p class="text-xs text-gray-500 mb-3">All active field forms created for Insight India Network</p>
+
+            <!-- Filter for Created Forms -->
+            <div class="flex flex-col sm:flex-row gap-2 mb-4">
+              <div class="relative flex-1">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                <input type="text" id="filter-forms-search" oninput="renderAdminFormsAndTeams()" placeholder="Search activity name or questions..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-iosBg text-xs outline-none focus:ring-2 focus:ring-iosBlue focus:bg-white transition" />
+              </div>
+              <select id="filter-forms-activity" onchange="renderAdminFormsAndTeams()" class="sm:w-44 px-3 py-2 rounded-xl bg-iosBg text-xs font-semibold text-gray-700 outline-none focus:ring-2 focus:ring-iosBlue">
+                <option value="ALL">All Activities</option>
+              </select>
+            </div>
+
+            <div id="admin-created-forms-list" class="space-y-3">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Team Usernames & Passwords Manager -->
+          <div class="lg:col-span-6 bg-white rounded-[22px] p-5 shadow-ios">
+            <h3 class="text-base font-bold text-gray-900 mb-1">Field Team Usernames & Passwords</h3>
+            <p class="text-xs text-gray-500 mb-3">Create credentials and assign an Activity Form to each team</p>
+
+            <!-- Create New Team Credential Form -->
+            <div class="bg-iosBg p-4 rounded-2xl mb-4 space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input type="text" id="new-team-username" placeholder="Username (e.g., team_hyd1)" class="px-3 py-2 rounded-xl bg-white text-sm outline-none focus:ring-2 focus:ring-iosBlue" />
+                <input type="text" id="new-team-password" placeholder="Password (e.g., pass123)" class="px-3 py-2 rounded-xl bg-white text-sm outline-none focus:ring-2 focus:ring-iosBlue" />
+              </div>
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <select id="new-team-form-select" class="flex-1 px-3 py-2 rounded-xl bg-white text-sm font-medium outline-none focus:ring-2 focus:ring-iosBlue">
+                  <!-- Forms options -->
+                </select>
+                <button onclick="createTeamCredential()" class="px-4 py-2 rounded-xl bg-iosBlue hover:bg-blue-600 text-white font-semibold text-sm active:scale-95 transition">
+                  + Create Login
+                </button>
+              </div>
+            </div>
+
+            <!-- Filter for Team Credentials -->
+            <div class="flex flex-col sm:flex-row gap-2 mb-3">
+              <div class="relative flex-1">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                <input type="text" id="filter-teams-search" oninput="renderAdminFormsAndTeams()" placeholder="Search team username..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-iosBg text-xs outline-none focus:ring-2 focus:ring-iosBlue focus:bg-white transition" />
+              </div>
+              <select id="filter-teams-activity" onchange="renderAdminFormsAndTeams()" class="sm:w-44 px-3 py-2 rounded-xl bg-iosBg text-xs font-semibold text-gray-700 outline-none focus:ring-2 focus:ring-iosBlue">
+                <option value="ALL">All Activities</option>
+              </select>
+            </div>
+
+            <!-- List of Team Credentials -->
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead>
+                  <tr class="border-b border-gray-200 text-gray-400 text-[11px] uppercase">
+                    <th class="py-2.5 px-2">Username</th>
+                    <th class="py-2.5 px-2">Password</th>
+                    <th class="py-2.5 px-2">Assigned Activity</th>
+                    <th class="py-2.5 px-2 text-right">Remove</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-teams-tbody" class="divide-y divide-gray-100">
+                  <!-- Teams list -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div><!-- End #admin-workspace -->
+    </section>
+
+    <!-- =========================================================================
+         VIEW 3: FIELD TEAM PORTAL (iPhone Mobile App Experience)
+    ========================================================================== -->
+    <section id="view-field" class="hidden fade-in max-w-lg mx-auto">
+
+      <!-- STEP 1: TEAM LOGIN SCREEN -->
+      <div id="field-login-card" class="bg-white rounded-[28px] p-6 sm:p-8 shadow-ios mt-4">
+        <div class="flex flex-col items-center mb-4">
+          <div class="inline-flex flex-col items-end select-none mb-2">
+            <div class="iin-brand-wordmark text-[26px] sm:text-[30px]">
+              <span>i</span><span class="iin-gradient-n">n</span><span>sight&nbsp;india</span>
+            </div>
+            <span class="iin-brand-subtext text-[9.5px] sm:text-[10.5px] mt-0.5">NETWORK</span>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold uppercase tracking-wider">Field Team App</span>
+        </div>
+        <h2 class="text-xl font-extrabold text-center text-gray-900">Field Team Login</h2>
+        <p class="text-xs sm:text-sm text-center text-gray-500 mt-1 mb-6">Login to start shift attendance & data collection</p>
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Team Username</label>
+            <input type="text" id="field-login-username" placeholder="Enter username (e.g., team1)" class="w-full px-4 py-3.5 rounded-2xl bg-iosBg text-sm font-semibold outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Password</label>
+            <input type="password" id="field-login-password" placeholder="Enter password (e.g., 1234)" class="w-full px-4 py-3.5 rounded-2xl bg-iosBg text-sm font-semibold outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
+          </div>
+
+          <button onclick="handleFieldTeamLogin()" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base shadow-lg shadow-emerald-600/25 active:scale-[0.98] transition">
+            Login to Field Portal
+          </button>
+        </div>
+
+        <!-- Quick Demo Helper -->
+        <div class="mt-6 pt-4 border-t border-gray-100 text-center">
+          <p class="text-xs text-gray-400">Demo Login: <span class="font-bold text-gray-600">team1</span> / <span class="font-bold text-gray-600">1234</span></p>
+        </div>
+      </div>
+
+      <!-- STEP 2: ONE-TIME SHIFT SETUP (Attendance GPS Photo + Promoter Name + Default Options) -->
+      <div id="field-shift-setup-card" class="hidden bg-white rounded-[28px] p-6 shadow-ios">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold uppercase">Step 1 of 2 • One-Time Shift Setup</span>
+            <h2 id="setup-activity-title" class="text-xl font-extrabold text-gray-900 mt-1">Activity Setup</h2>
+          </div>
+          <button onclick="logoutFieldTeam()" class="text-xs font-semibold text-iosRed px-2.5 py-1 rounded-lg bg-red-50">Logout</button>
+        </div>
+
+        <p class="text-xs text-gray-500 mb-5 bg-iosBg p-3 rounded-xl">
+          <i class="fa-solid fa-circle-info text-iosBlue mr-1"></i>
+          Fill your Attendance Photo, Promoter Name, and Default Shift details once. They will be remembered automatically for every customer entry today!
+        </p>
+
+        <div class="space-y-4">
+          <!-- Attendance GPS Photo Upload -->
+          <div>
+            <label class="block text-xs font-bold uppercase text-gray-600 mb-1.5">1. Attendance Photo (With GPS Location) *</label>
+            <label class="cursor-pointer flex flex-col items-center justify-center border-2 border-dashed border-emerald-300 bg-emerald-50/40 hover:bg-emerald-50 rounded-2xl p-4 transition">
+              <input type="file" accept="image/*" capture="user" onchange="handleAttendancePhotoUpload(event)" class="hidden" />
+              <div id="attendance-photo-preview-box" class="text-center">
+                <i class="fa-solid fa-camera text-2xl text-emerald-600 mb-1"></i>
+                <p class="text-xs font-bold text-emerald-800">Tap to Capture Attendance Selfie</p>
+                <p class="text-[11px] text-gray-500">Auto-stamps GPS Latitude, Longitude & Time</p>
+              </div>
+            </label>
+          </div>
+
+          <!-- Promoter Name -->
+          <div>
+            <label class="block text-xs font-bold uppercase text-gray-600 mb-1.5">2. Promoter Name *</label>
+            <input type="text" id="setup-promoter-name" placeholder="Enter your full name" class="w-full px-4 py-3 rounded-2xl bg-iosBg text-sm font-semibold outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
+          </div>
+
+          <!-- Dynamic Default Option Questions from Form Create -->
+          <div id="setup-default-questions-container" class="space-y-3.5 pt-2 border-t border-gray-100">
+            <!-- Rendered dynamically from fields marked isDefault = true -->
+          </div>
+
+          <button onclick="completeShiftSetup()" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base shadow-lg shadow-emerald-600/25 active:scale-[0.98] transition mt-2">
+            Save Shift Setup & Start Form Entry <i class="fa-solid fa-arrow-right ml-1"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 3: ACTIVE FIELD WORKSPACE (A. Fill Form, B. Data, C. Summary / Evening Report) -->
+      <div id="field-workspace" class="hidden space-y-4">
+        <!-- Top Shift Status Pill -->
+        <div class="bg-white rounded-[22px] p-4 shadow-ios flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <img id="workspace-attendance-thumb" src="" alt="Attendance" class="w-11 h-11 rounded-full object-cover border-2 border-emerald-500" />
+            <div>
+              <h3 id="workspace-activity-name" class="text-sm font-extrabold text-gray-900">Activity Name</h3>
+              <p class="text-xs text-gray-500">Promoter: <span id="workspace-promoter-name" class="font-bold text-gray-800">Name</span></p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="reopenShiftDefaults()" title="Edit Default Shift Info" class="p-2 rounded-xl bg-iosBg text-gray-600 hover:text-iosBlue text-xs font-semibold">
+              <i class="fa-solid fa-gear"></i>
+            </button>
+            <button onclick="logoutFieldTeam()" class="px-2.5 py-2 rounded-xl bg-red-50 text-iosRed text-xs font-bold">
+              Exit
+            </button>
+          </div>
+        </div>
+
+        <!-- iOS Bottom/Top Segmented Navigation for Field Team -->
+        <div class="bg-white p-1.5 rounded-2xl shadow-ios grid grid-cols-3 gap-1">
+          <button onclick="switchFieldTab('fill')" id="field-tab-btn-fill" class="py-2.5 px-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-sm transition">
+            A. Fill Form
+          </button>
+          <button onclick="switchFieldTab('data')" id="field-tab-btn-data" class="py-2.5 px-2 rounded-xl text-xs font-bold text-gray-500 hover:text-gray-900 transition">
+            B. Data (<span id="field-my-count-badge">0</span>)
+          </button>
+          <button onclick="switchFieldTab('summary')" id="field-tab-btn-summary" class="py-2.5 px-2 rounded-xl text-xs font-bold text-gray-500 hover:text-gray-900 transition">
+            C. Summary
+          </button>
+        </div>
+
+        <!-- FIELD TAB A: CUSTOMER / LEAD FORM ENTRY (Default Questions Hidden!) -->
+        <div id="field-tab-fill" class="bg-white rounded-[24px] p-5 shadow-ios fade-in">
+          <div class="flex items-center justify-between mb-4 pb-3 border-b border-gray-100">
+            <div>
+              <h3 class="text-base font-extrabold text-gray-900">New Field Entry</h3>
+              <p class="text-[11px] text-emerald-600 font-semibold"><i class="fa-solid fa-check-double mr-1"></i>Shift defaults auto-attached</p>
+              <p id="live-entry-gps-badge" class="text-[11px] text-iosBlue font-semibold mt-0.5"><i class="fa-solid fa-location-crosshairs mr-1"></i>Acquiring live GPS...</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-iosBg text-[11px] font-bold text-gray-600">Instant Offline Save</span>
+          </div>
+
+          <form id="field-entry-form" onsubmit="submitFieldEntry(event)" class="space-y-4">
+            <div id="field-dynamic-questions" class="space-y-4">
+              <!-- Non-default questions rendered here -->
+            </div>
+
+            <button type="submit" id="field-submit-btn" class="w-full py-3.5 rounded-2xl bg-iosBlue hover:bg-blue-600 text-white font-bold text-base shadow-iosFloat active:scale-[0.98] transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-paper-plane"></i>
+              <span>Submit Entry</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- FIELD TAB B: FILLED DATA LIST -->
+        <div id="field-tab-data" class="hidden space-y-3 fade-in">
+          <div class="bg-white rounded-[22px] p-4 shadow-ios flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-extrabold text-gray-900">My Filled Data</h3>
+              <p class="text-xs text-gray-500">Entries collected by <span id="field-data-promoter-label" class="font-semibold">you</span></p>
+            </div>
+            <span id="field-data-total-pill" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">0 Entries</span>
+          </div>
+          <div id="field-submissions-list" class="bg-white rounded-[22px] shadow-ios overflow-hidden">
+            <!-- Table of submitted entries -->
+          </div>
+        </div>
+
+        <!-- FIELD TAB C: SUMMARY ("EVENING REPORT") -->
+        <div id="field-tab-summary" class="hidden space-y-4 fade-in">
+          <div class="bg-gradient-to-br from-gray-900 via-slate-800 to-gray-900 text-white rounded-[26px] p-6 shadow-xl">
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-3 py-1 rounded-full bg-white/15 text-amber-300 text-[11px] font-bold uppercase tracking-wider">Daily Shift Analytics</span>
+              <span id="evening-report-date" class="text-xs text-gray-300">Today</span>
+            </div>
+            <h2 class="text-2xl font-extrabold tracking-tight">Evening Report</h2>
+            <p class="text-xs text-gray-300 mt-0.5">Insight India Network • <span id="evening-report-activity">Activity</span></p>
+
+            <!-- Big Total Count Card -->
+            <div class="mt-5 bg-white/10 backdrop-blur-md rounded-2xl p-4 flex items-center justify-between border border-white/10">
+              <div>
+                <p class="text-xs uppercase tracking-wider text-gray-300 font-semibold">Total Leads / Entries</p>
+                <p class="text-[11px] text-gray-400">Morning to Evening Total Count</p>
+              </div>
+              <div id="evening-total-count" class="text-4xl font-black text-emerald-400">0</div>
+            </div>
+          </div>
+
+          <!-- Dynamic Summary Option Breakdown (e.g., Hot, Warm, Cold counts) -->
+          <div id="evening-summary-cards" class="space-y-3">
+            <!-- Dynamically generated counts for all fields marked "Summary Option" -->
+          </div>
+
+          <!-- Copy Evening Report for WhatsApp -->
+          <button onclick="copyEveningReportText()" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg flex items-center justify-center gap-2 active:scale-[0.98] transition">
+            <i class="fa-brands fa-whatsapp text-lg"></i>
+            <span>Copy Evening Report for WhatsApp</span>
+          </button>
+
+          <!-- Shift Closing Photo (With GPS Location) -->
+          <div class="bg-white rounded-[24px] p-5 shadow-ios border border-gray-100">
+            <div class="flex items-center justify-between mb-2">
+              <div>
+                <h3 class="text-sm font-extrabold text-gray-900">Shift Closing Photo (GPS)</h3>
+                <p class="text-[11px] text-gray-500">Capture end-of-day closing photo with live GPS stamp</p>
+              </div>
+              <span id="closing-photo-badge" class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px] font-bold">Pending</span>
+            </div>
+
+            <label class="cursor-pointer flex flex-col items-center justify-center border-2 border-dashed border-orange-300 bg-orange-50/40 hover:bg-orange-50 rounded-2xl p-4 transition mt-2">
+              <input type="file" accept="image/*" capture="user" onchange="handleClosingPhotoUpload(event)" class="hidden" />
+              <div id="closing-photo-preview-box" class="text-center">
+                <i class="fa-solid fa-camera-retro text-2xl text-orange-600 mb-1"></i>
+                <p class="text-xs font-bold text-orange-800">Tap to Capture Closing Photo</p>
+                <p class="text-[11px] text-gray-500">Auto-stamps GPS Latitude, Longitude & Closing Time</p>
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       MODAL: EDIT SUBMISSION RECORD (ADMIN PANEL)
+  ========================================================================== -->
+  <div id="edit-record-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-[26px] w-full max-w-lg max-h-[88vh] flex flex-col shadow-2xl overflow-hidden fade-in">
+      <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-gray-900">Edit Field Record</h3>
+        <button onclick="closeEditModal()" class="w-8 h-8 rounded-full bg-iosBg text-gray-600 flex items-center justify-center hover:bg-gray-200">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="edit-modal-body" class="p-6 overflow-y-auto space-y-4">
+        <!-- Dynamic inputs for editing -->
+      </div>
+      <div class="px-6 py-4 border-t border-gray-100 flex justify-end gap-2.5 bg-iosBg/50">
+        <button onclick="closeEditModal()" class="px-4 py-2.5 rounded-xl bg-white border border-gray-200 text-gray-700 font-semibold text-sm">Cancel</button>
+        <button onclick="saveEditedRecord()" class="px-5 py-2.5 rounded-xl bg-iosBlue text-white font-bold text-sm shadow-iosFloat">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: PASSWORD PROTECTED DELETE CONFIRMATION (Password: 1234)
+  ========================================================================== -->
+  <div id="delete-confirm-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-[26px] w-full max-w-sm shadow-2xl overflow-hidden fade-in p-6">
+      <div class="w-12 h-12 rounded-2xl bg-red-50 text-iosRed flex items-center justify-center text-xl mx-auto mb-3">
+        <i class="fa-solid fa-lock"></i>
+      </div>
+      <h3 class="text-lg font-extrabold text-center text-gray-900">Confirm Delete</h3>
+      <p id="delete-confirm-desc" class="text-xs text-center text-gray-500 mt-1 mb-4">Enter delete password to permanently remove this item.</p>
+      <input type="password" id="delete-confirm-password" onkeydown="if(event.key==='Enter') executeProtectedDelete()" placeholder="Enter Password" class="w-full px-4 py-3 rounded-2xl bg-iosBg text-sm font-bold text-center tracking-widest outline-none focus:ring-2 focus:ring-iosRed focus:bg-white transition mb-4" />
+      <div class="flex gap-2.5">
+        <button onclick="closeDeleteModal()" class="flex-1 py-2.5 rounded-xl bg-iosBg hover:bg-gray-200 text-gray-700 font-semibold text-sm transition">Cancel</button>
+        <button onclick="executeProtectedDelete()" class="flex-1 py-2.5 rounded-xl bg-iosRed hover:bg-red-600 text-white font-bold text-sm shadow-sm transition">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: SUPABASE CLOUD DATABASE CONNECTION & SQL SETUP
+  ========================================================================== -->
+  <div id="supabase-config-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-[26px] w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl overflow-hidden fade-in">
+      <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-database text-emerald-600"></i>
+          <h3 class="text-lg font-extrabold text-gray-900">Supabase Cloud Connection</h3>
+        </div>
+        <button onclick="closeSupabaseConfigModal()" class="w-8 h-8 rounded-full bg-iosBg text-gray-600 flex items-center justify-center hover:bg-gray-200">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-4">
+        <div id="supabase-connection-banner" class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800 font-semibold">
+          Status: Not Connected (Running in Local Offline Mode)
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Supabase Project URL</label>
+          <input type="url" id="sb-url-input" placeholder="https://your-project-id.supabase.co" class="w-full px-3.5 py-2.5 rounded-xl bg-iosBg text-sm font-medium outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Supabase Anon Public Key</label>
+          <input type="text" id="sb-key-input" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full px-3.5 py-2.5 rounded-xl bg-iosBg text-sm font-mono outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="bg-iosBg p-3.5 rounded-2xl space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-gray-700">1-Click Supabase SQL Table Script</span>
+            <button type="button" onclick="copySupabaseSQL()" class="px-2.5 py-1 rounded-lg bg-gray-900 text-white text-[11px] font-bold hover:bg-black transition">
+              <i class="fa-solid fa-copy mr-1"></i>Copy SQL
+            </button>
+          </div>
+          <p class="text-[11px] text-gray-500">Paste this SQL into your Supabase Dashboard → SQL Editor → Run once:</p>
+          <pre id="supabase-sql-snippet" class="text-[10px] bg-gray-900 text-emerald-300 p-3 rounded-xl overflow-x-auto font-mono leading-relaxed">CREATE TABLE IF NOT EXISTS iin_forms (
+  id TEXT PRIMARY KEY,
+  activity_name TEXT NOT NULL,
+  description TEXT,
+  fields JSONB NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS iin_teams (
+  id TEXT PRIMARY KEY,
+  username TEXT UNIQUE NOT NULL,
+  password TEXT NOT NULL,
+  form_id TEXT REFERENCES iin_forms(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS iin_submissions (
+  id TEXT PRIMARY KEY,
+  form_id TEXT,
+  activity_name TEXT,
+  team_username TEXT,
+  promoter_name TEXT,
+  answers JSONB,
+  photos JSONB,
+  gps JSONB,
+  submitted_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE iin_forms ENABLE ROW LEVEL SECURITY;
+ALTER TABLE iin_teams ENABLE ROW LEVEL SECURITY;
+ALTER TABLE iin_submissions ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Allow public all iin_forms" ON iin_forms FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Allow public all iin_teams" ON iin_teams FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Allow public all iin_submissions" ON iin_submissions FOR ALL USING (true) WITH CHECK (true);</pre>
+        </div>
+      </div>
+      <div class="px-6 py-4 border-t border-gray-100 flex justify-between gap-2.5 bg-iosBg/50">
+        <button onclick="disconnectSupabase()" class="px-3.5 py-2.5 rounded-xl bg-red-50 text-iosRed font-semibold text-xs">Disconnect</button>
+        <div class="flex gap-2">
+          <button onclick="closeSupabaseConfigModal()" class="px-4 py-2.5 rounded-xl bg-white border border-gray-200 text-gray-700 font-semibold text-xs">Close</button>
+          <button onclick="saveAndConnectSupabase()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm">Save & Sync Now</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       JAVASCRIPT: OFFLINE-FIRST ENGINE, SUPABASE SYNC, GPS, ANALYTICS & EXPORTS
+  ========================================================================== -->
+  <script>
+    // =========================================================================
+    // SUPABASE CONFIGURATION (Paste your URL & Anon Key here OR via Admin UI)
+    // =========================================================================
+    const DEFAULT_SUPABASE_URL = '';      // e.g., 'https://xyzcompany.supabase.co'
+    const DEFAULT_SUPABASE_ANON_KEY = ''; // e.g., 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
+
+    let supabaseClient = null;
+
+    function initSupabaseClient() {
+      const url = localStorage.getItem('iin_sb_url') || DEFAULT_SUPABASE_URL;
+      const key = localStorage.getItem('iin_sb_key') || DEFAULT_SUPABASE_ANON_KEY;
+      if (url && key && window.supabase) {
+        try {
+          supabaseClient = window.supabase.createClient(url, key);
+          return true;
+        } catch (e) {
+          console.error('Supabase init failed:', e);
+          supabaseClient = null;
+        }
+      } else {
+        supabaseClient = null;
+      }
+      return false;
+    }
+
+    // Configure LocalForage (IndexedDB) for fast offline persistence of large GPS photos & records
+    localforage.config({
+      name: 'InsightIndiaNetworkDB',
+      storeName: 'field_force_store'
+    });
+
+    // Global Application State
+    let appState = {
+      forms: [],
+      teams: [],
+      submissions: [],
+      builderFields: [],
+      adminAuthenticated: false,
+      activeTeam: null,
+      activeForm: null,
+      shiftSession: null, // Stores attendance photo, promoterName, defaultAnswers for the current shift
+      attendancePhotoDataUrl: null,
+      editingSubmissionId: null,
+      pendingDeleteAction: null,
+      chartInstance: null
+    };
+
+    // ==================== INITIALIZATION & OFFLINE SYNC ENGINE ====================
+    window.addEventListener('DOMContentLoaded', async () => {
+      initSavedTheme();
+      initSupabaseClient();
+      await loadAllFromLocalDB();
+      if (isDeviceOnline() && supabaseClient) {
+        await pullFromSupabaseCloud();
+      } else {
+        await seedDemoDataIfEmpty(false);
+      }
+      updateNetworkStatusUI();
+      if (isDeviceOnline()) {
+        await autoSyncPendingRecords();
+      }
+
+      // Close search suggestions dropdown when clicking outside
+      document.addEventListener('click', e => {
+        const box = document.getElementById('admin-search-suggestions');
+        const inp = document.getElementById('admin-data-search');
+        if (box && inp && !box.contains(e.target) && e.target !== inp) {
+          box.classList.add('hidden');
+        }
+      });
+
+      // Listen for real browser online/offline transitions & connection changes
+      window.addEventListener('online', () => {
+        updateNetworkStatusUI();
+        autoSyncPendingRecords();
+      });
+      window.addEventListener('offline', () => {
+        updateNetworkStatusUI();
+        showToast('No internet: Data will save locally & auto-sync when network returns.', 'warning');
+      });
+      if (navigator.connection) {
+        navigator.connection.addEventListener('change', () => {
+          updateNetworkStatusUI();
+          if (isDeviceOnline()) autoSyncPendingRecords();
+        });
+      }
+      // Periodic background check to immediately sync queued records once internet is restored
+      setInterval(() => {
+        updateNetworkStatusUI();
+        if (isDeviceOnline()) {
+          autoSyncPendingRecords();
+        }
+      }, 4000);
+    });
+
+    function initSavedTheme() {
+      const savedTheme = localStorage.getItem('iin_theme_mode');
+      if (savedTheme === 'dark') {
+        document.body.classList.add('dark-theme');
+        const icon = document.getElementById('theme-toggle-icon');
+        const btn = document.getElementById('theme-toggle-btn');
+        if (icon) icon.className = 'fa-solid fa-sun text-amber-400';
+        if (btn) btn.classList.add('bg-gray-800');
+      }
+    }
+
+    function toggleNightTheme() {
+      const isDark = document.body.classList.toggle('dark-theme');
+      localStorage.setItem('iin_theme_mode', isDark ? 'dark' : 'light');
+      const icon = document.getElementById('theme-toggle-icon');
+      const btn = document.getElementById('theme-toggle-btn');
+      if (isDark) {
+        icon.className = 'fa-solid fa-sun text-amber-400';
+        btn.classList.add('bg-gray-800');
+        showToast('Night Mode Enabled', 'success');
+      } else {
+        icon.className = 'fa-solid fa-moon';
+        btn.classList.remove('bg-gray-800');
+        showToast('Day Mode Enabled', 'success');
+      }
+    }
+
+    async function loadAllFromLocalDB() {
+      try {
+        const savedForms = await localforage.getItem('iin_forms');
+        const savedTeams = await localforage.getItem('iin_teams');
+        const savedSubs = await localforage.getItem('iin_submissions');
+        appState.forms = Array.isArray(savedForms) ? savedForms : [];
+        appState.teams = Array.isArray(savedTeams) ? savedTeams : [];
+        appState.submissions = Array.isArray(savedSubs) ? savedSubs : [];
+      } catch (err) {
+        console.error('Error loading from IndexedDB:', err);
+        appState.forms = [];
+        appState.teams = [];
+        appState.submissions = [];
+      }
+    }
+
+    async function persistToLocalDB() {
+      await localforage.setItem('iin_forms', appState.forms);
+      await localforage.setItem('iin_teams', appState.teams);
+      await localforage.setItem('iin_submissions', appState.submissions);
+      updateNetworkStatusUI();
+      if (isDeviceOnline() && supabaseClient) {
+        await pushAllMetadataToSupabase();
+      }
+    }
+
+    // ==================== SUPABASE CLOUD SYNC ENGINE ====================
+    async function pushAllMetadataToSupabase() {
+      if (!supabaseClient || !isDeviceOnline()) return;
+      try {
+        if (appState.forms.length > 0) {
+          const formRows = appState.forms.map(f => ({
+            id: f.id,
+            activity_name: f.activityName,
+            description: f.description || '',
+            fields: f.fields,
+            created_at: f.createdAt || new Date().toISOString()
+          }));
+          await supabaseClient.from('iin_forms').upsert(formRows, { onConflict: 'id' });
+        }
+        if (appState.teams.length > 0) {
+          const teamRows = appState.teams.map(t => ({
+            id: t.id,
+            username: t.username,
+            password: t.password,
+            form_id: t.formId
+          }));
+          await supabaseClient.from('iin_teams').upsert(teamRows, { onConflict: 'id' });
+        }
+      } catch (err) {
+        console.error('Supabase metadata sync error:', err);
+      }
+    }
+
+    async function pullFromSupabaseCloud() {
+      if (!supabaseClient || !isDeviceOnline()) return;
+      try {
+        const [{ data: remoteForms }, { data: remoteTeams }, { data: remoteSubs }] = await Promise.all([
+          supabaseClient.from('iin_forms').select('*'),
+          supabaseClient.from('iin_teams').select('*'),
+          supabaseClient.from('iin_submissions').select('*')
+        ]);
+
+        if (Array.isArray(remoteForms) && remoteForms.length > 0) {
+          appState.forms = remoteForms.map(r => ({
+            id: r.id,
+            activityName: r.activity_name,
+            description: r.description || '',
+            fields: r.fields || [],
+            createdAt: r.created_at
+          }));
+        }
+
+        if (Array.isArray(remoteTeams) && remoteTeams.length > 0) {
+          appState.teams = remoteTeams.map(r => ({
+            id: r.id,
+            username: r.username,
+            password: r.password,
+            formId: r.form_id
+          }));
+        }
+
+        if (Array.isArray(remoteSubs)) {
+          // Keep any local unsynced pending items, merge with synced cloud submissions
+          const pendingLocal = appState.submissions.filter(s => s.syncStatus === 'pending');
+          const pendingIds = new Set(pendingLocal.map(s => s.id));
+          const syncedCloud = remoteSubs
+            .filter(r => !pendingIds.has(r.id))
+            .map(r => ({
+              id: r.id,
+              formId: r.form_id,
+              activityName: r.activity_name,
+              teamUsername: r.team_username,
+              promoterName: r.promoter_name,
+              answers: r.answers || {},
+              photos: r.photos || [],
+              gps: r.gps || null,
+              submittedAt: r.submitted_at,
+              syncStatus: 'synced'
+            }));
+          appState.submissions = [...syncedCloud, ...pendingLocal];
+        }
+
+        await localforage.setItem('iin_forms', appState.forms);
+        await localforage.setItem('iin_teams', appState.teams);
+        await localforage.setItem('iin_submissions', appState.submissions);
+      } catch (err) {
+        console.error('Error pulling from Supabase:', err);
+      }
+    }
+
+    function openSupabaseConfigModal() {
+      const url = localStorage.getItem('iin_sb_url') || DEFAULT_SUPABASE_URL;
+      const key = localStorage.getItem('iin_sb_key') || DEFAULT_SUPABASE_ANON_KEY;
+      document.getElementById('sb-url-input').value = url;
+      document.getElementById('sb-key-input').value = key;
+      const banner = document.getElementById('supabase-connection-banner');
+      if (supabaseClient) {
+        banner.className = 'p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-semibold';
+        banner.textContent = 'Status: Connected to Supabase Cloud Database ✓';
+      } else {
+        banner.className = 'p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800 font-semibold';
+        banner.textContent = 'Status: Not Connected (Enter Project URL & Anon Key below)';
+      }
+      document.getElementById('supabase-config-modal').classList.remove('hidden');
+    }
+
+    function closeSupabaseConfigModal() {
+      document.getElementById('supabase-config-modal').classList.add('hidden');
+    }
+
+    function copySupabaseSQL() {
+      const sql = document.getElementById('supabase-sql-snippet').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = sql;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Supabase SQL script copied to clipboard!', 'success');
+    }
+
+    async function saveAndConnectSupabase() {
+      const url = document.getElementById('sb-url-input').value.trim();
+      const key = document.getElementById('sb-key-input').value.trim();
+      if (!url || !key) {
+        showToast('Please enter both Supabase URL and Anon Key.', 'error');
+        return;
+      }
+      localStorage.setItem('iin_sb_url', url);
+      localStorage.setItem('iin_sb_key', key);
+      if (initSupabaseClient()) {
+        showToast('Connecting to Supabase...', 'success');
+        await pushAllMetadataToSupabase();
+        // Mark all local submissions pending so they upload to Supabase immediately
+        appState.submissions.forEach(s => { s.syncStatus = 'pending'; });
+        await autoSyncPendingRecords();
+        await pullFromSupabaseCloud();
+        closeSupabaseConfigModal();
+        renderAdminFormsAndTeams();
+        showToast('Supabase Cloud connected & synced!', 'success');
+      } else {
+        showToast('Invalid Supabase URL or Key.', 'error');
+      }
+    }
+
+    function disconnectSupabase() {
+      localStorage.removeItem('iin_sb_url');
+      localStorage.removeItem('iin_sb_key');
+      supabaseClient = null;
+      closeSupabaseConfigModal();
+      updateNetworkStatusUI();
+      showToast('Disconnected from Supabase. Using local storage.', 'warning');
+    }
+
+    function isDeviceOnline() {
+      return navigator.onLine;
+    }
+
+    function updateNetworkStatusUI() {
+      const pill = document.getElementById('sync-status-pill');
+      const dot = document.getElementById('network-dot');
+      const label = document.getElementById('network-label');
+
+      const pendingCount = appState.submissions.filter(s => s.syncStatus === 'pending').length;
+      const cloudTag = supabaseClient ? 'Supabase' : 'Local';
+
+      if (!isDeviceOnline()) {
+        pill.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 transition';
+        dot.className = 'w-2 h-2 rounded-full bg-iosOrange';
+        label.textContent = pendingCount > 0 ? `Offline • ${pendingCount} Saved Locally` : 'Offline • Local Save Active';
+      } else if (pendingCount > 0) {
+        pill.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-50 text-iosBlue border border-blue-200 transition';
+        dot.className = 'w-2 h-2 rounded-full bg-iosBlue animate-ping';
+        label.textContent = `Syncing (${pendingCount})...`;
+        setTimeout(autoSyncPendingRecords, 400);
+      } else {
+        pill.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 transition';
+        dot.className = 'w-2 h-2 rounded-full bg-iosGreen';
+        label.textContent = `Online • ${cloudTag} Synced`;
+      }
+    }
+
+    async function autoSyncPendingRecords() {
+      if (!isDeviceOnline()) return;
+      const pendingItems = appState.submissions.filter(s => s.syncStatus === 'pending');
+      if (pendingItems.length === 0) return;
+
+      if (supabaseClient) {
+        try {
+          await pushAllMetadataToSupabase();
+          const rowsToUpsert = pendingItems.map(sub => ({
+            id: sub.id,
+            form_id: sub.formId,
+            activity_name: sub.activityName,
+            team_username: sub.teamUsername,
+            promoter_name: sub.promoterName,
+            answers: sub.answers || {},
+            photos: sub.photos || [],
+            gps: sub.gps || null,
+            submitted_at: sub.submittedAt
+          }));
+          const { error } = await supabaseClient
+            .from('iin_submissions')
+            .upsert(rowsToUpsert, { onConflict: 'id' });
+          if (error) {
+            console.error('Supabase submission sync failed:', error);
+            return;
+          }
+        } catch (err) {
+          console.error('Supabase network sync exception:', err);
+          return;
+        }
+      }
+
+      pendingItems.forEach(sub => {
+        sub.syncStatus = 'synced';
+        sub.syncedAt = new Date().toISOString();
+      });
+
+      await localforage.setItem('iin_submissions', appState.submissions);
+      updateNetworkStatusUI();
+      showToast(
+        supabaseClient
+          ? 'Offline records synced to Supabase Cloud!'
+          : 'All offline records synced locally!',
+        'success'
+      );
+      if (!document.getElementById('view-admin').classList.contains('hidden')) {
+        renderAdminDataSection();
+      }
+      if (!document.getElementById('view-field').classList.contains('hidden')) {
+        renderFieldTeamSubmissions();
+      }
+    }
+
+    async function manualSyncNow() {
+      if (!isDeviceOnline()) {
+        showToast('No internet connection. Records are safely stored on device.', 'warning');
+      } else {
+        await autoSyncPendingRecords();
+        if (supabaseClient) await pullFromSupabaseCloud();
+        showToast(supabaseClient ? 'Synced with Supabase Cloud!' : 'Database is up to date.', 'success');
+      }
+    }
+
+    async function autoSyncPendingRecords() {
+      if (!isDeviceOnline()) return;
+      let syncedAny = false;
+      appState.submissions.forEach(sub => {
+        if (sub.syncStatus === 'pending') {
+          sub.syncStatus = 'synced';
+          sub.syncedAt = new Date().toISOString();
+          syncedAny = true;
+        }
+      });
+      if (syncedAny) {
+        await persistToLocalDB();
+        showToast('All offline records synced to Insight India database!', 'success');
+        if (!document.getElementById('view-admin').classList.contains('hidden')) {
+          renderAdminDataSection();
+        }
+        if (!document.getElementById('view-field').classList.contains('hidden')) {
+          renderFieldTeamSubmissions();
+        }
+      }
+    }
+
+    function manualSyncNow() {
+      if (!isDeviceOnline()) {
+        showToast('No internet connection. Records are safely stored on device.', 'warning');
+      } else {
+        autoSyncPendingRecords();
+        showToast('Database is up to date.', 'success');
+      }
+    }
+
+    // ==================== NAVIGATION ====================
+    function navigateTo(view) {
+      ['landing', 'admin', 'field'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.add('hidden');
+      });
+      document.getElementById(`view-${view}`).classList.remove('hidden');
+
+      const homeBtn = document.getElementById('global-home-btn');
+      if (view === 'landing') {
+        homeBtn.classList.add('hidden');
+        homeBtn.classList.remove('flex');
+      } else {
+        homeBtn.classList.remove('hidden');
+        homeBtn.classList.add('flex');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== BOX 1: ADMIN PANEL LOGIC ====================
+    function openAdminPanel() {
+      navigateTo('admin');
+      if (appState.adminAuthenticated) {
+        document.getElementById('admin-login-card').classList.add('hidden');
+        document.getElementById('admin-workspace').classList.remove('hidden');
+        switchAdminTab('create');
+        renderBuilderFieldsList();
+      } else {
+        document.getElementById('admin-login-card').classList.remove('hidden');
+        document.getElementById('admin-workspace').classList.add('hidden');
+        document.getElementById('admin-login-username').value = '';
+        document.getElementById('admin-login-password').value = '';
+      }
+    }
+
+    function handleAdminLogin() {
+      const user = document.getElementById('admin-login-username').value.trim();
+      const pass = document.getElementById('admin-login-password').value.trim();
+
+      if (user === 'Admin' && pass === '8121') {
+        appState.adminAuthenticated = true;
+        document.getElementById('admin-login-card').classList.add('hidden');
+        document.getElementById('admin-workspace').classList.remove('hidden');
+        switchAdminTab('create');
+        renderBuilderFieldsList();
+        showToast('Welcome Admin! Workspace unlocked.', 'success');
+      } else {
+        showToast('Wrong credentials', 'error');
+      }
+    }
+
+    function logoutAdminPanel() {
+      appState.adminAuthenticated = false;
+      openAdminPanel();
+      showToast('Logged out from Admin Panel.', 'success');
+    }
+
+    function switchAdminTab(tabName) {
+      ['create', 'data', 'analytics', 'forms'].forEach(t => {
+        document.getElementById(`admin-tab-${t}`).classList.add('hidden');
+        const btn = document.getElementById(`admin-tab-btn-${t}`);
+        btn.classList.remove('bg-white', 'text-gray-900', 'shadow-sm', 'font-bold');
+        btn.classList.add('text-gray-500', 'font-semibold');
+      });
+
+      document.getElementById(`admin-tab-${tabName}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`admin-tab-btn-${tabName}`);
+      activeBtn.classList.add('bg-white', 'text-gray-900', 'shadow-sm', 'font-bold');
+      activeBtn.classList.remove('text-gray-500', 'font-semibold');
+
+      if (tabName === 'data') {
+        populateActivityFilterDropdown();
+        renderAdminDataSection();
+      } else if (tabName === 'analytics') {
+        populateActivityFilterDropdown();
+        renderAdminAnalyticsSection();
+      } else if (tabName === 'forms') {
+        renderAdminFormsAndTeams();
+      }
+    }
+
+    // --- TAB A: FORM BUILDER ---
+    function toggleOptionsInput() {
+      const type = document.getElementById('field-type-select').value;
+      const wrapper = document.getElementById('field-options-wrapper');
+      if (type === 'radio' || type === 'checkbox') {
+        wrapper.classList.remove('hidden');
+      } else {
+        wrapper.classList.add('hidden');
+      }
+    }
+
+    function addFieldToBuilder() {
+      const label = document.getElementById('field-label-input').value.trim();
+      const type = document.getElementById('field-type-select').value;
+      const rawOptions = document.getElementById('field-options-input').value.trim();
+      const mandatory = document.getElementById('field-mandatory-toggle').checked;
+      const isSummary = document.getElementById('field-summary-toggle').checked;
+      const isDefault = document.getElementById('field-default-toggle').checked;
+
+      if (!label) {
+        showToast('Please enter a Question / Field Label.', 'error');
+        return;
+      }
+
+      let options = [];
+      if (type === 'radio' || type === 'checkbox') {
+        options = rawOptions.split(',').map(o => o.trim()).filter(Boolean);
+        if (options.length < 2) {
+          showToast('Please enter at least 2 comma-separated options.', 'error');
+          return;
+        }
+      }
+
+      appState.builderFields.push({
+        id: 'fld_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        label,
+        type,
+        options,
+        mandatory,
+        isSummary,
+        isDefault
+      });
+
+      // Reset inputs
+      document.getElementById('field-label-input').value = '';
+      document.getElementById('field-options-input').value = '';
+      document.getElementById('field-summary-toggle').checked = false;
+      document.getElementById('field-default-toggle').checked = false;
+
+      renderBuilderFieldsList();
+      showToast('Question added to form preview!', 'success');
+    }
+
+    function removeBuilderField(index) {
+      appState.builderFields.splice(index, 1);
+      renderBuilderFieldsList();
+    }
+
+    function clearBuilder() {
+      document.getElementById('builder-activity-name').value = '';
+      document.getElementById('builder-activity-desc').value = '';
+      appState.builderFields = [];
+      renderBuilderFieldsList();
+    }
+
+    function renderBuilderFieldsList() {
+      const container = document.getElementById('builder-fields-list');
+      document.getElementById('builder-field-count').textContent = `${appState.builderFields.length} Fields`;
+
+      if (appState.builderFields.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 px-4 border-2 border-dashed border-gray-200 rounded-2xl">
+            <i class="fa-solid fa-layer-group text-3xl text-gray-300 mb-2"></i>
+            <p class="text-sm font-semibold text-gray-500">No fields added yet</p>
+            <p class="text-xs text-gray-400 mt-1">Use the panel on the left to add Textbox, Number, Radio, Checkbox, GPS Photo, or Video fields.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const typeIcons = {
+        text: 'fa-font',
+        number: 'fa-hashtag',
+        radio: 'fa-circle-dot',
+        checkbox: 'fa-square-check',
+        gps_photo: 'fa-location-crosshairs',
+        video: 'fa-video'
+      };
+
+      container.innerHTML = appState.builderFields.map((f, idx) => `
+        <div class="p-3.5 rounded-2xl bg-iosBg/80 border border-gray-200/70 flex items-start justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-white text-iosBlue flex items-center justify-center shadow-sm shrink-0 mt-0.5">
+              <i class="fa-solid ${typeIcons[f.type] || 'fa-input-text'} text-sm"></i>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-bold text-sm text-gray-900">${escapeHtml(f.label)}</span>
+                ${f.mandatory ? '<span class="px-1.5 py-0.5 rounded bg-red-100 text-iosRed text-[10px] font-bold">MANDATORY</span>' : ''}
+                ${f.isSummary ? '<span class="px-1.5 py-0.5 rounded bg-purple-100 text-iosPurple text-[10px] font-bold">SUMMARY</span>' : ''}
+                ${f.isDefault ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">DEFAULT (1x)</span>' : ''}
+              </div>
+              <p class="text-xs text-gray-500 mt-0.5 capitalize">Type: ${f.type.replace('_', ' ')} ${f.options.length ? `• Options: [${f.options.join(', ')}]` : ''}</p>
+            </div>
+          </div>
+          <button onclick="removeBuilderField(${idx})" class="text-gray-400 hover:text-iosRed p-1.5 transition">
+            <i class="fa-solid fa-trash-can text-sm"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    async function saveCustomForm() {
+      const activityName = document.getElementById('builder-activity-name').value.trim();
+      const description = document.getElementById('builder-activity-desc').value.trim();
+
+      if (!activityName) {
+        showToast('Please enter an Activity Name.', 'error');
+        return;
+      }
+      if (appState.builderFields.length === 0) {
+        showToast('Add at least one question before publishing.', 'error');
+        return;
+      }
+
+      const newForm = {
+        id: 'form_' + Date.now(),
+        activityName,
+        description,
+        fields: [...appState.builderFields],
+        createdAt: new Date().toISOString()
+      };
+
+      appState.forms.push(newForm);
+
+      // Auto-create a default team login for convenience
+      const autoUsername = activityName.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8) + '_' + (appState.teams.length + 1);
+      const autoPassword = String(Math.floor(1000 + Math.random() * 9000));
+      appState.teams.push({
+        id: 'team_' + Date.now(),
+        username: autoUsername,
+        password: autoPassword,
+        formId: newForm.id
+      });
+
+      await persistToLocalDB();
+      clearBuilder();
+      showToast(`Form published! Auto-created Team ID: ${autoUsername} / ${autoPassword}`, 'success');
+      switchAdminTab('forms');
+    }
+
+    // --- TAB B: DATA, CHARTS, PIVOT & EXPORTS ---
+    function populateActivityFilterDropdown() {
+      const select = document.getElementById('admin-data-activity-filter');
+      const currentVal = select.value;
+      select.innerHTML = '<option value="ALL">All Activities (' + appState.submissions.length + ')</option>';
+      appState.forms.forEach(f => {
+        const count = appState.submissions.filter(s => s.formId === f.id).length;
+        select.innerHTML += `<option value="${f.id}">${escapeHtml(f.activityName)} (${count})</option>`;
+      });
+      if ([...select.options].some(o => o.value === currentVal)) {
+        select.value = currentVal;
+      }
+    }
+
+    function getFilteredSubmissions() {
+      const activityFilter = document.getElementById('admin-data-activity-filter').value;
+      const searchQuery = document.getElementById('admin-data-search').value.trim().toLowerCase();
+
+      return appState.submissions.filter(sub => {
+        if (activityFilter !== 'ALL' && sub.formId !== activityFilter) return false;
+        if (!searchQuery) return true;
+
+        const searchableParts = [
+          sub.activityName,
+          sub.promoterName,
+          sub.teamUsername,
+          new Date(sub.submittedAt).toLocaleDateString(),
+          sub.gps ? `${sub.gps.lat}, ${sub.gps.lng}` : '',
+          ...Object.values(sub.answers || {}).map(v => (Array.isArray(v) ? v.join(' ') : String(v || '')))
+        ];
+
+        return searchableParts.join(' ').toLowerCase().includes(searchQuery);
+      });
+    }
+
+    function handleAdminDataSearchInput() {
+      const inputEl = document.getElementById('admin-data-search');
+      const clearBtn = document.getElementById('admin-search-clear-btn');
+      const dropdown = document.getElementById('admin-search-suggestions');
+      const query = inputEl.value.trim().toLowerCase();
+
+      if (query) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+
+      renderAdminDataSection();
+
+      // Build live suggestions strictly from present data in appState.submissions
+      const activityFilter = document.getElementById('admin-data-activity-filter').value;
+      const basePool = appState.submissions.filter(s => activityFilter === 'ALL' || s.formId === activityFilter);
+
+      if (!query || basePool.length === 0) {
+        dropdown.classList.add('hidden');
+        return;
+      }
+
+      const matchesMap = new Map();
+      basePool.forEach(sub => {
+        const candidates = [
+          { label: 'Activity', value: sub.activityName },
+          { label: 'Promoter', value: sub.promoterName },
+          { label: 'Team', value: sub.teamUsername }
+        ];
+        const form = appState.forms.find(f => f.id === sub.formId);
+        Object.entries(sub.answers || {}).forEach(([fldId, val]) => {
+          const fld = form?.fields.find(x => x.id === fldId);
+          if (fld && (fld.type === 'gps_photo' || fld.type === 'video')) return;
+          const strVal = Array.isArray(val) ? val.join(', ') : String(val || '');
+          if (strVal && strVal !== 'Photo Captured') {
+            candidates.push({ label: fld ? fld.label : 'Field', value: strVal });
+          }
+        });
+
+        candidates.forEach(item => {
+          if (item.value && item.value.toLowerCase().includes(query)) {
+            const key = `${item.label}:${item.value.toLowerCase()}`;
+            if (!matchesMap.has(key)) {
+              matchesMap.set(key, { label: item.label, value: item.value, count: 1 });
+            } else {
+              matchesMap.get(key).count += 1;
+            }
+          }
+        });
+      });
+
+      const suggestions = Array.from(matchesMap.values()).slice(0, 8);
+      if (suggestions.length === 0) {
+        dropdown.innerHTML = `<div class="px-4 py-3 text-xs text-gray-400">No matching values in current data</div>`;
+        dropdown.classList.remove('hidden');
+        return;
+      }
+
+      dropdown.innerHTML = suggestions.map(s => `
+        <button type="button" onclick="selectAdminSearchSuggestion('${escapeHtml(s.value).replace(/'/g, "\\'")}')" class="w-full px-4 py-2.5 text-left hover:bg-blue-50 flex items-center justify-between gap-2 transition">
+          <div>
+            <span class="text-[10px] font-bold uppercase text-iosBlue mr-1.5">${escapeHtml(s.label)}:</span>
+            <span class="text-xs font-semibold text-gray-800">${escapeHtml(s.value)}</span>
+          </div>
+          <span class="px-2 py-0.5 rounded-full bg-iosBg text-[10px] font-bold text-gray-500">${s.count} match</span>
+        </button>
+      `).join('');
+      dropdown.classList.remove('hidden');
+    }
+
+    function selectAdminSearchSuggestion(val) {
+      const inputEl = document.getElementById('admin-data-search');
+      inputEl.value = val;
+      document.getElementById('admin-search-suggestions').classList.add('hidden');
+      renderAdminDataSection();
+    }
+
+    function clearAdminDataSearch() {
+      const inputEl = document.getElementById('admin-data-search');
+      inputEl.value = '';
+      document.getElementById('admin-search-clear-btn').classList.add('hidden');
+      document.getElementById('admin-search-suggestions').classList.add('hidden');
+      renderAdminDataSection();
+    }
+
+    function renderAdminDataSection() {
+      const filtered = getFilteredSubmissions();
+      document.getElementById('admin-records-badge').textContent = `${filtered.length} Records`;
+
+      // Update Dynamic Chart & Pivot Field Dropdowns
+      updateAnalyticsFieldSelectors(filtered);
+      updateAdminChart();
+      renderPivotTable();
+
+      const tbody = document.getElementById('admin-data-tbody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-10 text-center text-gray-400 text-sm">
+              No matching field records found. Switch to Field Team Portal to submit data or load sample demo data.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.slice().reverse().map(sub => {
+        const form = appState.forms.find(f => f.id === sub.formId);
+        const answerEntries = Object.entries(sub.answers || {}).map(([fieldId, val]) => {
+          const fld = form?.fields.find(x => x.id === fieldId);
+          const label = fld ? fld.label : fieldId;
+          if (fld && (fld.type === 'gps_photo' || fld.type === 'video')) return '';
+          const displayVal = Array.isArray(val) ? val.join(', ') : val;
+          return `<span class="inline-block bg-iosBg px-2 py-0.5 rounded text-[11px] mr-1 mb-1"><b>${escapeHtml(label)}:</b> ${escapeHtml(String(displayVal || '-'))}</span>`;
+        }).join('');
+
+        // Collect GPS Photos thumbnails
+        const photoThumbs = (sub.photos || []).map(p => `
+          <img src="${p.dataUrl}" title="${escapeHtml(p.label)} (${p.gpsText})" class="w-10 h-10 rounded-lg object-cover border border-gray-200 inline-block mr-1" />
+        `).join('');
+
+        return `
+          <tr class="hover:bg-gray-50/80 transition">
+            <td class="py-3 px-3 whitespace-nowrap">
+              <div class="font-semibold text-gray-800">${new Date(sub.submittedAt).toLocaleDateString()}</div>
+              <div class="text-[11px] text-gray-400">${new Date(sub.submittedAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
+              <span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[10px] font-bold ${sub.syncStatus === 'synced' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
+                ${sub.syncStatus === 'synced' ? 'Synced' : 'Local Queue'}
+              </span>
+            </td>
+            <td class="py-3 px-3 font-bold text-gray-900">${escapeHtml(sub.activityName)}</td>
+            <td class="py-3 px-3">
+              <div class="font-semibold text-gray-800">${escapeHtml(sub.promoterName)}</div>
+              <div class="text-[11px] text-gray-400">@${escapeHtml(sub.teamUsername)}</div>
+            </td>
+            <td class="py-3 px-3 max-w-xs">${answerEntries || '<span class="text-gray-400">-</span>'}</td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              ${photoThumbs || '<span class="text-[11px] text-gray-400">No Photos</span>'}
+              ${sub.gps ? `<div class="text-[10px] text-gray-500 mt-0.5"><i class="fa-solid fa-location-dot text-iosRed"></i> ${sub.gps.lat.toFixed(4)}, ${sub.gps.lng.toFixed(4)}</div>` : ''}
+            </td>
+            <td class="py-3 px-3 text-right whitespace-nowrap">
+              <button onclick="openEditModal('${sub.id}')" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-iosBlue font-semibold text-xs mr-1 transition">
+                <i class="fa-solid fa-pen-to-square"></i> Edit
+              </button>
+              <button onclick="deleteSubmission('${sub.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-iosRed font-semibold text-xs transition">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateAnalyticsFieldSelectors(filtered) {
+      const chartSelect = document.getElementById('chart-field-select');
+      const pivotColSelect = document.getElementById('pivot-col-select');
+
+      const prevChart = chartSelect.value;
+      const prevPivotCol = pivotColSelect.value;
+
+      // Gather all categorical/text/radio fields from forms
+      const dynamicOptions = [
+        { value: 'activityName', label: 'Activity Name' },
+        { value: 'promoterName', label: 'Promoter Name' }
+      ];
+
+      appState.forms.forEach(form => {
+        form.fields.forEach(fld => {
+          if (fld.type === 'radio' || fld.type === 'checkbox' || fld.type === 'text') {
+            dynamicOptions.push({
+              value: `ans:${fld.id}`,
+              label: `${fld.label} (${form.activityName.slice(0, 14)})`
+            });
+          }
+        });
+      });
+
+      chartSelect.innerHTML = dynamicOptions.map(o => `<option value="${o.value}">Group: ${escapeHtml(o.label)}</option>`).join('');
+      pivotColSelect.innerHTML = dynamicOptions.map(o => `<option value="${o.value}">Col: ${escapeHtml(o.label)}</option>`).join('');
+
+      if (dynamicOptions.some(o => o.value === prevChart)) {
+        chartSelect.value = prevChart;
+      } else {
+        // Default to first summary field if available
+        const summaryOpt = dynamicOptions.find(o => o.value.startsWith('ans:'));
+        if (summaryOpt) chartSelect.value = summaryOpt.value;
+      }
+
+      if (dynamicOptions.some(o => o.value === prevPivotCol)) {
+        pivotColSelect.value = prevPivotCol;
+      } else {
+        const summaryOpt = dynamicOptions.find(o => o.value.startsWith('ans:'));
+        if (summaryOpt) pivotColSelect.value = summaryOpt.value;
+      }
+    }
+
+    function extractFieldValueFromSubmission(sub, key) {
+      if (key === 'activityName') return sub.activityName || 'Unknown';
+      if (key === 'promoterName') return sub.promoterName || 'Unknown';
+      if (key === 'teamUsername') return sub.teamUsername || 'Unknown';
+      if (key.startsWith('ans:')) {
+        const fldId = key.replace('ans:', '');
+        const val = sub.answers?.[fldId];
+        if (Array.isArray(val)) return val.join(', ') || 'N/A';
+        return val ? String(val) : 'N/A';
+      }
+      return 'N/A';
+    }
+
+    function updateAdminChart() {
+      const filtered = getFilteredSubmissions();
+      const groupKey = document.getElementById('chart-field-select').value;
+      const chartType = document.getElementById('chart-type-select').value;
+
+      const counts = {};
+      filtered.forEach(sub => {
+        const k = extractFieldValueFromSubmission(sub, groupKey);
+        if (k !== 'N/A') {
+          counts[k] = (counts[k] || 0) + 1;
+        }
+      });
+
+      const labels = Object.keys(counts);
+      const dataValues = Object.values(counts);
+
+      const ctx = document.getElementById('admin-analytics-chart').getContext('2d');
+      if (appState.chartInstance) {
+        appState.chartInstance.destroy();
+      }
+
+      appState.chartInstance = new Chart(ctx, {
+        type: chartType,
+        data: {
+          labels: labels.length ? labels : ['No Data'],
+          datasets: [{
+            label: 'Submissions Count',
+            data: dataValues.length ? dataValues : [0],
+            backgroundColor: [
+              '#007AFF', '#34C759', '#FF9500', '#AF52DE', '#FF3B30', '#5AC8FA', '#FFCC00'
+            ],
+            borderRadius: 8,
+            borderWidth: chartType === 'line' ? 3 : 0,
+            borderColor: '#007AFF',
+            tension: 0.35
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: chartType === 'doughnut',
+              position: 'bottom'
+            }
+          },
+          scales: chartType === 'doughnut' ? {} : {
+            y: { beginAtZero: true, ticks: { precision: 0 } }
+          }
+        }
+      });
+    }
+
+    function renderPivotTable() {
+      const filtered = getFilteredSubmissions();
+      const rowKey = document.getElementById('pivot-row-select').value;
+      const colKey = document.getElementById('pivot-col-select').value;
+      const container = document.getElementById('pivot-table-container');
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<p class="p-6 text-center text-xs text-gray-400">No records to tabulate.</p>`;
+        return;
+      }
+
+      const rowSet = new Set();
+      const colSet = new Set();
+      const matrix = {};
+
+      filtered.forEach(sub => {
+        const r = extractFieldValueFromSubmission(sub, rowKey);
+        const c = extractFieldValueFromSubmission(sub, colKey);
+        rowSet.add(r);
+        colSet.add(c);
+        matrix[r] = matrix[r] || {};
+        matrix[r][c] = (matrix[r][c] || 0) + 1;
+      });
+
+      const rows = Array.from(rowSet);
+      const cols = Array.from(colSet);
+
+      let html = `<table class="w-full text-xs text-left border-collapse">
+        <thead>
+          <tr class="bg-iosBg text-gray-600 font-bold border-b border-gray-200">
+            <th class="p-2.5">Row \\ Col</th>
+            ${cols.map(c => `<th class="p-2.5 text-center">${escapeHtml(c)}</th>`).join('')}
+            <th class="p-2.5 text-center bg-blue-50/70 text-iosBlue">Grand Total</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">`;
+
+      rows.forEach(r => {
+        let rowTotal = 0;
+        html += `<tr><td class="p-2.5 font-semibold text-gray-800">${escapeHtml(r)}</td>`;
+        cols.forEach(c => {
+          const val = matrix[r][c] || 0;
+          rowTotal += val;
+          html += `<td class="p-2.5 text-center text-gray-600">${val}</td>`;
+        });
+        html += `<td class="p-2.5 text-center font-bold text-iosBlue bg-blue-50/30">${rowTotal}</td></tr>`;
+      });
+
+      html += `</tbody></table>`;
+      container.innerHTML = html;
+    }
+
+    // --- EDIT RECORD MODAL ---
+    function openEditModal(submissionId) {
+      const sub = appState.submissions.find(s => s.id === submissionId);
+      if (!sub) return;
+      appState.editingSubmissionId = submissionId;
+
+      const form = appState.forms.find(f => f.id === sub.formId);
+      const body = document.getElementById('edit-modal-body');
+
+      let html = `
+        <div>
+          <label class="block text-xs font-bold text-gray-500 mb-1">Promoter Name</label>
+          <input type="text" id="edit-promoter-input" value="${escapeHtml(sub.promoterName)}" class="w-full px-3.5 py-2.5 rounded-xl bg-iosBg text-sm font-semibold outline-none focus:ring-2 focus:ring-iosBlue" />
+        </div>
+      `;
+
+      if (form) {
+        form.fields.forEach(fld => {
+          if (fld.type === 'gps_photo' || fld.type === 'video') return;
+          const currentVal = sub.answers?.[fld.id] ?? '';
+          const strVal = Array.isArray(currentVal) ? currentVal.join(', ') : String(currentVal);
+          html += `
+            <div>
+              <label class="block text-xs font-bold text-gray-500 mb-1">${escapeHtml(fld.label)}</label>
+              <input type="text" data-edit-field-id="${fld.id}" data-edit-is-array="${Array.isArray(currentVal)}" value="${escapeHtml(strVal)}" class="edit-dynamic-input w-full px-3.5 py-2.5 rounded-xl bg-iosBg text-sm font-semibold outline-none focus:ring-2 focus:ring-iosBlue" />
+            </div>
+          `;
+        });
+      }
+
+      body.innerHTML = html;
+      document.getElementById('edit-record-modal').classList.remove('hidden');
+    }
+
+    function closeEditModal() {
+      appState.editingSubmissionId = null;
+      document.getElementById('edit-record-modal').classList.add('hidden');
+    }
+
+    async function saveEditedRecord() {
+      const sub = appState.submissions.find(s => s.id === appState.editingSubmissionId);
+      if (!sub) return;
+
+      const newPromoter = document.getElementById('edit-promoter-input').value.trim();
+      if (newPromoter) sub.promoterName = newPromoter;
+
+      document.querySelectorAll('.edit-dynamic-input').forEach(inp => {
+        const fldId = inp.getAttribute('data-edit-field-id');
+        const isArr = inp.getAttribute('data-edit-is-array') === 'true';
+        const val = inp.value.trim();
+        sub.answers[fldId] = isArr ? val.split(',').map(x => x.trim()).filter(Boolean) : val;
+      });
+
+      await persistToLocalDB();
+      if (isDeviceOnline() && supabaseClient && sub) {
+        await supabaseClient.from('iin_submissions').upsert([{
+          id: sub.id,
+          form_id: sub.formId,
+          activity_name: sub.activityName,
+          team_username: sub.teamUsername,
+          promoter_name: sub.promoterName,
+          answers: sub.answers || {},
+          photos: sub.photos || [],
+          gps: sub.gps || null,
+          submitted_at: sub.submittedAt
+        }], { onConflict: 'id' });
+      }
+      closeEditModal();
+      renderAdminDataSection();
+      showToast('Record updated successfully!', 'success');
+    }
+
+    // --- PASSWORD-PROTECTED DELETE (Password: 1234) ---
+    function openDeleteModal(type, id, desc) {
+      appState.pendingDeleteAction = { type, id };
+      document.getElementById('delete-confirm-desc').textContent = desc;
+      document.getElementById('delete-confirm-password').value = '';
+      document.getElementById('delete-confirm-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('delete-confirm-password').focus(), 60);
+    }
+
+    function closeDeleteModal() {
+      appState.pendingDeleteAction = null;
+      document.getElementById('delete-confirm-modal').classList.add('hidden');
+    }
+
+    function deleteSubmission(submissionId) {
+      openDeleteModal('submission', submissionId, 'Enter password (1234) to delete this field record.');
+    }
+
+    function deleteActivityForm(formId) {
+      openDeleteModal('form', formId, 'Enter password (1234) to delete this Activity Form and its team assignments.');
+    }
+
+    async function executeProtectedDelete() {
+      const pwd = document.getElementById('delete-confirm-password').value.trim();
+      if (pwd !== '1234') {
+        showToast('Incorrect Delete Password!', 'error');
+        return;
+      }
+
+      const action = appState.pendingDeleteAction;
+      if (!action) return;
+
+      if (action.type === 'submission') {
+        appState.submissions = appState.submissions.filter(s => s.id !== action.id);
+        await persistToLocalDB();
+        if (isDeviceOnline() && supabaseClient) {
+          await supabaseClient.from('iin_submissions').delete().eq('id', action.id);
+        }
+        renderAdminDataSection();
+        showToast('Field record deleted.', 'success');
+      } else if (action.type === 'form') {
+        appState.forms = appState.forms.filter(f => f.id !== action.id);
+        appState.teams = appState.teams.filter(t => t.formId !== action.id);
+        await persistToLocalDB();
+        if (isDeviceOnline() && supabaseClient) {
+          await supabaseClient.from('iin_forms').delete().eq('id', action.id);
+        }
+        renderAdminFormsAndTeams();
+        showToast('Activity Form deleted.', 'success');
+      } else if (action.type === 'team') {
+        appState.teams = appState.teams.filter(t => t.id !== action.id);
+        await persistToLocalDB();
+        if (isDeviceOnline() && supabaseClient) {
+          await supabaseClient.from('iin_teams').delete().eq('id', action.id);
+        }
+        renderAdminFormsAndTeams();
+        showToast('Team credential removed.', 'success');
+      }
+
+      closeDeleteModal();
+    }
+
+    // --- EXCEL EXPORT ---
+    function toSentenceCase(value) {
+      if (value === null || value === undefined) return '';
+      const str = String(value).trim();
+      if (!str) return '';
+      // Leave pure numbers, phone numbers, coordinates, or codes untouched
+      if (/^[0-9.,+\-\s]+$/.test(str)) return str;
+      // Convert to clean Sentence case (capitalize first letter of each sentence, lowercase rest)
+      return str
+        .toLowerCase()
+        .replace(/(^\s*[a-z])|([.!?]\s*[a-z])/g, match => match.toUpperCase());
+    }
+
+    function exportToExcel() {
+      const filtered = getFilteredSubmissions();
+      if (filtered.length === 0) {
+        showToast('No records available to export.', 'warning');
+        return;
+      }
+
+      const rows = filtered.map(sub => {
+        const form = appState.forms.find(f => f.id === sub.formId);
+        const rowObj = {
+          'Date': new Date(sub.submittedAt).toLocaleDateString(),
+          'Time': new Date(sub.submittedAt).toLocaleTimeString(),
+          'Activity Name': toSentenceCase(sub.activityName),
+          'Promoter Name': toSentenceCase(sub.promoterName),
+          'Team Username': sub.teamUsername,
+          'GPS Latitude': sub.gps ? sub.gps.lat : '',
+          'GPS Longitude': sub.gps ? sub.gps.lng : '',
+          'Sync Status': toSentenceCase(sub.syncStatus)
+        };
+
+        if (form) {
+          form.fields.forEach(fld => {
+            if (fld.type === 'gps_photo' || fld.type === 'video') return;
+            const val = sub.answers?.[fld.id];
+            if (Array.isArray(val)) {
+              rowObj[fld.label] = val.map(item => toSentenceCase(item)).join(', ');
+            } else {
+              rowObj[fld.label] = toSentenceCase(val ?? '');
+            }
+          });
+        }
+        return rowObj;
+      });
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Field_Data');
+      XLSX.writeFile(wb, `Insight_India_Network_Data_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      showToast('Excel report downloaded!', 'success');
+    }
+
+    // --- PPT EXPORT WITH 4 PHOTOS PER SLIDE (EXACT 4-SLIDE BRAND TEMPLATE) ---
+    function createGradientCircleDataUrl(size = 360) {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createLinearGradient(size * 0.85, size * 0.15, size * 0.15, size * 0.85);
+      grad.addColorStop(0, '#00D2FF');
+      grad.addColorStop(0.45, '#4F46E5');
+      grad.addColorStop(1, '#EC4899');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+      ctx.fill();
+      return c.toDataURL('image/png');
+    }
+
+    function createCoverLogoDataUrl() {
+      const c = document.createElement('canvas');
+      c.width = 1800;
+      c.height = 500;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      // Exact geometric lowercase "insight india" wordmark with gradient "n"
+      ctx.font = '800 185px "Plus Jakarta Sans", "Inter", Arial, sans-serif';
+      ctx.textBaseline = 'alphabetic';
+
+      const part1 = 'i';
+      const part2 = 'n';
+      const part3 = 'sight india';
+
+      const w1 = ctx.measureText(part1).width;
+      const w2 = ctx.measureText(part2).width;
+      const w3 = ctx.measureText(part3).width;
+      const totalW = w1 + w2 + w3;
+      const startX = (c.width - totalW) / 2;
+      const baseY = 275;
+
+      // "i"
+      ctx.fillStyle = '#333333';
+      ctx.fillText(part1, startX, baseY);
+
+      // Gradient "n" (cyan top-left to purple/pink bottom)
+      const nGrad = ctx.createLinearGradient(startX + w1, baseY - 135, startX + w1 + w2, baseY + 12);
+      nGrad.addColorStop(0, '#00D2FF');
+      nGrad.addColorStop(0.45, '#4F46E5');
+      nGrad.addColorStop(1, '#EC4899');
+      ctx.fillStyle = nGrad;
+      ctx.fillText(part2, startX + w1, baseY);
+
+      // "sight india"
+      ctx.fillStyle = '#333333';
+      ctx.fillText(part3, startX + w1 + w2, baseY);
+
+      // Right-aligned "N E T W O R K" directly underneath "india"
+      ctx.font = '700 46px "Plus Jakarta Sans", "Inter", Arial, sans-serif';
+      ctx.fillStyle = '#333333';
+      ctx.textAlign = 'right';
+      ctx.fillText('N  E  T  W  O  R  K', startX + totalW - 4, baseY + 72);
+
+      return c.toDataURL('image/png');
+    }
+
+    function createFooterLogoDataUrl() {
+      const c = document.createElement('canvas');
+      c.width = 720;
+      c.height = 200;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      ctx.font = '800 76px "Plus Jakarta Sans", "Inter", Arial, sans-serif';
+      ctx.textBaseline = 'alphabetic';
+
+      const part1 = 'i';
+      const part2 = 'n';
+      const part3 = 'sight india';
+
+      const w1 = ctx.measureText(part1).width;
+      const w2 = ctx.measureText(part2).width;
+      const w3 = ctx.measureText(part3).width;
+      const totalW = w1 + w2 + w3;
+      const startX = c.width - totalW - 10;
+      const baseY = 110;
+
+      ctx.fillStyle = '#333333';
+      ctx.fillText(part1, startX, baseY);
+
+      const nGrad = ctx.createLinearGradient(startX + w1, baseY - 56, startX + w1 + w2, baseY + 6);
+      nGrad.addColorStop(0, '#00D2FF');
+      nGrad.addColorStop(0.45, '#4F46E5');
+      nGrad.addColorStop(1, '#EC4899');
+      ctx.fillStyle = nGrad;
+      ctx.fillText(part2, startX + w1, baseY);
+
+      ctx.fillStyle = '#333333';
+      ctx.fillText(part3, startX + w1 + w2, baseY);
+
+      ctx.font = '700 20px "Plus Jakarta Sans", "Inter", Arial, sans-serif';
+      ctx.fillStyle = '#333333';
+      ctx.textAlign = 'right';
+      ctx.fillText('N  E  T  W  O  R  K', startX + totalW - 2, baseY + 30);
+
+      return c.toDataURL('image/png');
+    }
+
+    function createBottomGradientLineDataUrl() {
+      const c = document.createElement('canvas');
+      c.width = 1600;
+      c.height = 12;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 1600, 0);
+      grad.addColorStop(0, '#EC4899');
+      grad.addColorStop(0.5, '#6366F1');
+      grad.addColorStop(1, '#00D2FF');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1600, 12);
+      return c.toDataURL('image/png');
+    }
+
+    function createDiagonalLinesDataUrl() {
+      const c = document.createElement('canvas');
+      c.width = 600;
+      c.height = 600;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 600, 600);
+      grad.addColorStop(0, '#00D2FF');
+      grad.addColorStop(0.55, '#6366F1');
+      grad.addColorStop(1, '#9333EA');
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 2.8;
+      for (let i = 0; i < 24; i++) {
+        const offset = i * 24;
+        ctx.beginPath();
+        ctx.moveTo(offset, 0);
+        ctx.lineTo(600, 600 - offset);
+        ctx.stroke();
+      }
+      return c.toDataURL('image/png');
+    }
+
+    function addSlideBrandFooter(slide, footerLogoImg, bottomLineImg) {
+      slide.addImage({
+        data: bottomLineImg,
+        x: 0.0, y: 7.22, w: 10.75, h: 0.04
+      });
+      slide.addImage({
+        data: footerLogoImg,
+        x: 10.85, y: 6.82, w: 2.25, h: 0.62
+      });
+    }
+
+    async function exportToPPTWith4Photos() {
+      const filtered = getFilteredSubmissions();
+      if (filtered.length === 0) {
+        showToast('No records available to export to PPT.', 'warning');
+        return;
+      }
+
+      showToast('Generating PowerPoint presentation...', 'success');
+
+      const pptx = new PptxGenJS();
+      pptx.layout = 'LAYOUT_WIDE'; // 13.33 x 7.5 inches
+      pptx.author = 'insight india NETWORK';
+      pptx.company = 'insight india NETWORK';
+
+      const circleImg = createGradientCircleDataUrl(400);
+      const coverLogoImg = createCoverLogoDataUrl();
+      const footerLogoImg = createFooterLogoDataUrl();
+      const bottomLineImg = createBottomGradientLineDataUrl();
+      const diagLinesImg = createDiagonalLinesDataUrl();
+
+      const activityFilterSelect = document.getElementById('admin-data-activity-filter');
+      const selectedActivityTitle = activityFilterSelect.value === 'ALL'
+        ? (filtered[0]?.activityName || 'On-Ground Field Activity')
+        : (appState.forms.find(f => f.id === activityFilterSelect.value)?.activityName || 'Field Activity');
+
+      // =========================================================================
+      // SLIDE 1: COVER SLIDE (Exact match to your template image)
+      // =========================================================================
+      const slide1 = pptx.addSlide();
+      slide1.background = { color: 'FFFFFF' };
+
+      // Top-center small gradient circle peeking from top edge
+      slide1.addImage({
+        data: circleImg,
+        x: 7.25, y: -0.32, w: 0.92, h: 0.92
+      });
+
+      // Top-right diagonal cyan-to-purple lines
+      slide1.addImage({
+        data: diagLinesImg,
+        x: 9.85, y: 0.0, w: 3.48, h: 3.48
+      });
+
+      // Bottom-left large gradient circle peeking from bottom-left corner
+      slide1.addImage({
+        data: circleImg,
+        x: -0.58, y: 5.38, w: 2.55, h: 2.55
+      });
+
+      // Center exact "insight india NETWORK" brand logo with gradient 'n'
+      slide1.addImage({
+        data: coverLogoImg,
+        x: 2.15, y: 2.38, w: 9.03, h: 2.52
+      });
+
+      // =========================================================================
+      // SLIDE 2: SECTION / OVERVIEW SLIDE (Left Cyan Curve + Right Details)
+      // =========================================================================
+      const slide2 = pptx.addSlide();
+      slide2.background = { color: 'FFFFFF' };
+
+      // Left cyan curved panel
+      slide2.addShape(pptx.ShapeType.rect, {
+        x: 0, y: 0, w: 7.4, h: 6.95,
+        fill: { color: '47B8E0' },
+        line: { color: '47B8E0' }
+      });
+      slide2.addShape(pptx.ShapeType.ellipse, {
+        x: 6.65, y: -0.75, w: 4.8, h: 8.45,
+        fill: { color: 'FFFFFF' },
+        line: { color: 'FFFFFF' }
+      });
+
+      // Activity Title on Cyan Panel
+      slide2.addText(selectedActivityTitle, {
+        x: 0.7, y: 2.5, w: 5.6, h: 1.8,
+        fontSize: 32, bold: true, color: 'FFFFFF', fontFace: 'Arial'
+      });
+
+      // Right Side Campaign Summary Stats
+      const uniquePromoters = [...new Set(filtered.map(s => s.promoterName))].join(', ');
+      slide2.addText('Campaign Execution Summary', {
+        x: 7.6, y: 1.9, w: 5.2, h: 0.6,
+        fontSize: 22, bold: true, color: '1E293B', fontFace: 'Arial'
+      });
+      slide2.addText(
+        `• Activity: ${selectedActivityTitle}\n` +
+        `• Total Entries Collected: ${filtered.length}\n` +
+        `• Report Date: ${new Date().toLocaleDateString()}\n` +
+        `• Field Promoters: ${uniquePromoters || 'Field Team'}`,
+        {
+          x: 7.6, y: 2.65, w: 5.2, h: 2.8,
+          fontSize: 15, color: '334155', lineSpacingMultiple: 1.45, fontFace: 'Arial'
+        }
+      );
+
+      addSlideBrandFooter(slide2, footerLogoImg, bottomLineImg);
+
+      // =========================================================================
+      // SLIDE 3+: ACTIVITY PHOTOS (4 CLEAN PHOTOS PER SLIDE IN 2x2 GRID)
+      // =========================================================================
+      const allPhotos = [];
+      filtered.forEach(sub => {
+        (sub.photos || []).forEach(p => {
+          if (p.dataUrl) {
+            allPhotos.push({
+              dataUrl: p.dataUrl,
+              caption: `${sub.promoterName} • ${p.label || 'Field Photo'}`
+            });
+          }
+        });
+      });
+
+      const photoChunks = [];
+      for (let i = 0; i < allPhotos.length; i += 4) {
+        photoChunks.push(allPhotos.slice(i, i + 4));
+      }
+
+      if (photoChunks.length === 0) {
+        const slide3 = pptx.addSlide();
+        slide3.background = { color: 'FFFFFF' };
+        slide3.addShape(pptx.ShapeType.roundRect, {
+          x: 0.45, y: 0.35, w: 12.43, h: 0.68,
+          fill: { color: '4472C4' },
+          line: { color: '1E3A8A', width: 1 },
+          rectRadius: 0.15
+        });
+        slide3.addText('Activity photos', {
+          x: 0.45, y: 0.35, w: 12.43, h: 0.68,
+          fontSize: 22, bold: true, color: '000000', align: 'center', valign: 'middle'
+        });
+        slide3.addText('No photos attached in selected records.', {
+          x: 2.5, y: 3.3, w: 8.3, h: 0.8,
+          fontSize: 18, color: '64748B', align: 'center'
+        });
+        addSlideBrandFooter(slide3, footerLogoImg, bottomLineImg);
+      } else {
+        photoChunks.forEach(chunk => {
+          const slide = pptx.addSlide();
+          slide.background = { color: 'FFFFFF' };
+
+          // Top rounded blue "Activity photos" banner
+          slide.addShape(pptx.ShapeType.roundRect, {
+            x: 0.45, y: 0.32, w: 12.43, h: 0.65,
+            fill: { color: '4472C4' },
+            line: { color: '1E3A8A', width: 1 },
+            rectRadius: 0.14
+          });
+          slide.addText('Activity photos', {
+            x: 0.45, y: 0.32, w: 12.43, h: 0.65,
+            fontSize: 22, bold: true, color: '000000', align: 'center', valign: 'middle', fontFace: 'Arial'
+          });
+
+          // 2x2 Grid coordinates for 4 photos per slide (Clean photos, NO GPS overlay)
+          const positions = [
+            { x: 0.65, y: 1.15, w: 5.85, h: 2.65 },
+            { x: 6.83, y: 1.15, w: 5.85, h: 2.65 },
+            { x: 0.65, y: 4.02, w: 5.85, h: 2.65 },
+            { x: 6.83, y: 4.02, w: 5.85, h: 2.65 }
+          ];
+
+          chunk.forEach((photo, idx) => {
+            const pos = positions[idx];
+            slide.addShape(pptx.ShapeType.rect, {
+              x: pos.x - 0.03, y: pos.y - 0.03, w: pos.w + 0.06, h: pos.h + 0.06,
+              fill: { color: 'F8FAFC' },
+              line: { color: 'CBD5E1', width: 1 }
+            });
+            slide.addImage({
+              data: photo.dataUrl,
+              x: pos.x, y: pos.y, w: pos.w, h: pos.h,
+              sizing: { type: 'contain', w: pos.w, h: pos.h }
+            });
+          });
+
+          addSlideBrandFooter(slide, footerLogoImg, bottomLineImg);
+        });
+      }
+
+      // =========================================================================
+      // SLIDE 4 (FINAL SLIDE): THANK YOU SLIDE
+      // =========================================================================
+      const slide4 = pptx.addSlide();
+      slide4.background = { color: 'FFFFFF' };
+
+      slide4.addText('Thank You', {
+        x: 1.5, y: 2.75, w: 10.33, h: 1.5,
+        fontSize: 54, bold: true, italic: true, color: '000000',
+        align: 'center', valign: 'middle', fontFace: 'Georgia'
+      });
+
+      addSlideBrandFooter(slide4, footerLogoImg, bottomLineImg);
+
+      await pptx.writeFile({
+        fileName: `Insight_India_Network_${selectedActivityTitle.replace(/\s+/g, '_')}_Report.pptx`
+      });
+      showToast('PPT downloaded successfully!', 'success');
+    }
+
+    // --- TAB C: ANALYTICS SYNC & RENDER ---
+    function syncAnalyticsActivityFilter(val) {
+      document.getElementById('admin-data-activity-filter').value = val;
+      renderAdminAnalyticsSection();
+    }
+
+    function renderAdminAnalyticsSection() {
+      const mainFilter = document.getElementById('admin-data-activity-filter');
+      const analyticsFilter = document.getElementById('admin-analytics-activity-filter');
+      analyticsFilter.innerHTML = mainFilter.innerHTML;
+      analyticsFilter.value = mainFilter.value;
+
+      const filtered = getFilteredSubmissions();
+      updateAnalyticsFieldSelectors(filtered);
+      updateAdminChart();
+      renderPivotTable();
+    }
+
+    // --- TAB D: CREATED FORMS & TEAM CREDENTIALS ---
+    function renderAdminFormsAndTeams() {
+      const formsSearch = (document.getElementById('filter-forms-search')?.value || '').trim().toLowerCase();
+      const formsActFilter = document.getElementById('filter-forms-activity')?.value || 'ALL';
+      const teamsSearch = (document.getElementById('filter-teams-search')?.value || '').trim().toLowerCase();
+      const teamsActFilter = document.getElementById('filter-teams-activity')?.value || 'ALL';
+
+      // Populate Activity filter dropdowns
+      const formsActSelect = document.getElementById('filter-forms-activity');
+      const teamsActSelect = document.getElementById('filter-teams-activity');
+      const newTeamFormSelect = document.getElementById('new-team-form-select');
+
+      if (formsActSelect) {
+        formsActSelect.innerHTML = '<option value="ALL">All Activities</option>' +
+          appState.forms.map(f => `<option value="${f.id}">${escapeHtml(f.activityName)}</option>`).join('');
+        if ([...formsActSelect.options].some(o => o.value === formsActFilter)) formsActSelect.value = formsActFilter;
+      }
+
+      if (teamsActSelect) {
+        teamsActSelect.innerHTML = '<option value="ALL">All Activities</option>' +
+          appState.forms.map(f => `<option value="${f.id}">${escapeHtml(f.activityName)}</option>`).join('');
+        if ([...teamsActSelect.options].some(o => o.value === teamsActFilter)) teamsActSelect.value = teamsActFilter;
+      }
+
+      if (newTeamFormSelect) {
+        newTeamFormSelect.innerHTML = appState.forms.length
+          ? appState.forms.map(f => `<option value="${f.id}">${escapeHtml(f.activityName)}</option>`).join('')
+          : '<option value="">No Forms Created Yet</option>';
+      }
+
+      // Render Created Forms List
+      const formsContainer = document.getElementById('admin-created-forms-list');
+      const filteredForms = appState.forms.filter(f => {
+        if (formsActFilter !== 'ALL' && f.id !== formsActFilter) return false;
+        if (!formsSearch) return true;
+        const blob = `${f.activityName} ${f.description || ''} ${f.fields.map(x => x.label).join(' ')}`.toLowerCase();
+        return blob.includes(formsSearch);
+      });
+
+      if (filteredForms.length === 0) {
+        formsContainer.innerHTML = `<p class="text-xs text-gray-400 text-center py-8">No matching forms found.</p>`;
+      } else {
+        formsContainer.innerHTML = filteredForms.map(f => {
+          const entryCount = appState.submissions.filter(s => s.formId === f.id).length;
+          return `
+            <div class="p-4 rounded-2xl bg-iosBg/80 border border-gray-200/70 flex items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h4 class="font-bold text-sm text-gray-900">${escapeHtml(f.activityName)}</h4>
+                  <span class="px-2 py-0.5 rounded-full bg-blue-100 text-iosBlue text-[10px] font-bold">${entryCount} Entries</span>
+                </div>
+                <p class="text-xs text-gray-500 mt-0.5">${escapeHtml(f.description || 'Custom Activity Form')} • ${f.fields.length} Questions</p>
+                <div class="flex flex-wrap gap-1 mt-2">
+                  ${f.fields.map(fld => `<span class="px-2 py-0.5 rounded bg-white text-[10px] font-semibold text-gray-600 border border-gray-200">${escapeHtml(fld.label)}</span>`).join('')}
+                </div>
+              </div>
+              <button onclick="deleteActivityForm('${f.id}')" class="p-2 rounded-xl bg-red-50 hover:bg-red-100 text-iosRed text-xs transition">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Render Team Credentials Table
+      const teamsTbody = document.getElementById('admin-teams-tbody');
+      const filteredTeams = appState.teams.filter(t => {
+        if (teamsActFilter !== 'ALL' && t.formId !== teamsActFilter) return false;
+        if (!teamsSearch) return true;
+        return t.username.toLowerCase().includes(teamsSearch);
+      });
+
+      if (filteredTeams.length === 0) {
+        teamsTbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-xs text-gray-400">No matching team credentials.</td></tr>`;
+      } else {
+        teamsTbody.innerHTML = filteredTeams.map(t => {
+          const assignedForm = appState.forms.find(f => f.id === t.formId);
+          return `
+            <tr>
+              <td class="py-2.5 px-2 font-bold text-gray-900">${escapeHtml(t.username)}</td>
+              <td class="py-2.5 px-2 font-mono text-xs text-gray-600">${escapeHtml(t.password)}</td>
+              <td class="py-2.5 px-2">
+                <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold">
+                  ${escapeHtml(assignedForm ? assignedForm.activityName : 'Unassigned')}
+                </span>
+              </td>
+              <td class="py-2.5 px-2 text-right">
+                <button onclick="openDeleteModal('team', '${t.id}', 'Enter password (1234) to remove team login ${escapeHtml(t.username)}.')" class="text-iosRed hover:bg-red-50 p-1.5 rounded-lg text-xs">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    async function createTeamCredential() {
+      const username = document.getElementById('new-team-username').value.trim();
+      const password = document.getElementById('new-team-password').value.trim();
+      const formId = document.getElementById('new-team-form-select').value;
+
+      if (!username || !password) {
+        showToast('Enter both Username and Password.', 'error');
+        return;
+      }
+      if (!formId) {
+        showToast('Create a form first before assigning a team.', 'error');
+        return;
+      }
+      if (appState.teams.some(t => t.username.toLowerCase() === username.toLowerCase())) {
+        showToast('This username already exists.', 'error');
+        return;
+      }
+
+      appState.teams.push({
+        id: 'team_' + Date.now(),
+        username,
+        password,
+        formId
+      });
+
+      await persistToLocalDB();
+      document.getElementById('new-team-username').value = '';
+      document.getElementById('new-team-password').value = '';
+      renderAdminFormsAndTeams();
+      showToast(`Team login "${username}" created!`, 'success');
+    }
+
+    // ==================== BOX 2: FIELD TEAM PORTAL LOGIC ====================
+    function openFieldPortal() {
+      navigateTo('field');
+      if (appState.activeTeam && appState.shiftSession) {
+        showFieldWorkspace();
+      } else if (appState.activeTeam) {
+        showFieldShiftSetup();
+      } else {
+        document.getElementById('field-login-card').classList.remove('hidden');
+        document.getElementById('field-shift-setup-card').classList.add('hidden');
+        document.getElementById('field-workspace').classList.add('hidden');
+      }
+    }
+
+    function handleFieldTeamLogin() {
+      const username = document.getElementById('field-login-username').value.trim();
+      const password = document.getElementById('field-login-password').value.trim();
+
+      const matchedTeam = appState.teams.find(
+        t => t.username.toLowerCase() === username.toLowerCase() && t.password === password
+      );
+
+      if (!matchedTeam) {
+        showToast('Wrong credentials', 'error');
+        return;
+      }
+
+      const assignedForm = appState.forms.find(f => f.id === matchedTeam.formId) || appState.forms[0];
+      if (!assignedForm) {
+        showToast('No activity form assigned to this team yet.', 'error');
+        return;
+      }
+
+      appState.activeTeam = matchedTeam;
+      appState.activeForm = assignedForm;
+      showToast(`Welcome ${matchedTeam.username}! Complete shift setup.`, 'success');
+      showFieldShiftSetup();
+    }
+
+    function logoutFieldTeam() {
+      appState.activeTeam = null;
+      appState.activeForm = null;
+      appState.shiftSession = null;
+      appState.attendancePhotoDataUrl = null;
+      openFieldPortal();
+      showToast('Logged out from Field Portal.', 'success');
+    }
+
+    function showFieldShiftSetup() {
+      document.getElementById('field-login-card').classList.add('hidden');
+      document.getElementById('field-shift-setup-card').classList.remove('hidden');
+      document.getElementById('field-workspace').classList.add('hidden');
+
+      document.getElementById('setup-activity-title').textContent = appState.activeForm.activityName;
+
+      // Render Default Option questions (asked once per shift)
+      const defaultFields = appState.activeForm.fields.filter(f => f.isDefault);
+      const container = document.getElementById('setup-default-questions-container');
+
+      if (defaultFields.length === 0) {
+        container.innerHTML = `<p class="text-xs text-gray-400 italic">No extra default shift fields configured for this activity.</p>`;
+      } else {
+        container.innerHTML = defaultFields.map(fld => renderSingleQuestionInput(fld, 'default_')).join('');
+      }
+    }
+
+    async function handleAttendancePhotoUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const gps = await getCurrentGPS();
+      const cleanPhotoUrl = await stampGPSWatermarkOnImage(file, gps, 'Attendance');
+      appState.attendancePhotoDataUrl = cleanPhotoUrl;
+      appState.shiftAttendanceGps = gps;
+
+      document.getElementById('attendance-photo-preview-box').innerHTML = `
+        <img src="${cleanPhotoUrl}" class="w-24 h-24 rounded-2xl object-cover mx-auto border-2 border-emerald-500 shadow-sm mb-1.5" />
+        <p class="text-xs font-bold text-emerald-700"><i class="fa-solid fa-circle-check"></i> Attendance Photo Captured</p>
+        <p class="text-[10px] text-gray-500">GPS: ${gps.lat.toFixed(5)}, ${gps.lng.toFixed(5)}</p>
+      `;
+    }
+
+    function completeShiftSetup() {
+      const promoterName = document.getElementById('setup-promoter-name').value.trim();
+      if (!appState.attendancePhotoDataUrl) {
+        showToast('Please capture your Attendance Photo first.', 'error');
+        return;
+      }
+      if (!promoterName) {
+        showToast('Please enter Promoter Name.', 'error');
+        return;
+      }
+
+      const defaultFields = appState.activeForm.fields.filter(f => f.isDefault);
+      const defaultAnswers = {};
+
+      for (const fld of defaultFields) {
+        const val = readQuestionInputValue(fld, 'default_');
+        if (fld.mandatory && (!val || (Array.isArray(val) && val.length === 0))) {
+          showToast(`Please fill mandatory shift field: ${fld.label}`, 'error');
+          return;
+        }
+        defaultAnswers[fld.id] = val;
+      }
+
+      appState.shiftSession = {
+        promoterName,
+        attendancePhoto: appState.attendancePhotoDataUrl,
+        attendanceGps: appState.shiftAttendanceGps || { lat: 17.3850, lng: 78.4867 },
+        defaultAnswers,
+        closingPhoto: null,
+        closingGps: null
+      };
+
+      showFieldWorkspace();
+      showToast('Shift setup saved! You can now collect field entries.', 'success');
+    }
+
+    function reopenShiftDefaults() {
+      showFieldShiftSetup();
+    }
+
+    function showFieldWorkspace() {
+      document.getElementById('field-login-card').classList.add('hidden');
+      document.getElementById('field-shift-setup-card').classList.add('hidden');
+      document.getElementById('field-workspace').classList.remove('hidden');
+
+      document.getElementById('workspace-attendance-thumb').src = appState.shiftSession.attendancePhoto;
+      document.getElementById('workspace-activity-name').textContent = appState.activeForm.activityName;
+      document.getElementById('workspace-promoter-name').textContent = appState.shiftSession.promoterName;
+
+      renderFieldEntryForm();
+      switchFieldTab('fill');
+      refreshLiveEntryGPS();
+    }
+
+    async function refreshLiveEntryGPS() {
+      const badge = document.getElementById('live-entry-gps-badge');
+      if (!badge) return;
+      const gps = await getCurrentGPS();
+      appState.latestEntryGps = gps;
+      badge.innerHTML = `<i class="fa-solid fa-location-crosshairs mr-1"></i>Live GPS Locked: ${gps.lat.toFixed(5)}, ${gps.lng.toFixed(5)}`;
+    }
+
+    function switchFieldTab(tab) {
+      ['fill', 'data', 'summary'].forEach(t => {
+        document.getElementById(`field-tab-${t}`).classList.add('hidden');
+        const btn = document.getElementById(`field-tab-btn-${t}`);
+        btn.classList.remove('bg-emerald-600', 'text-white', 'shadow-sm');
+        btn.classList.add('text-gray-500');
+      });
+
+      document.getElementById(`field-tab-${tab}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`field-tab-btn-${tab}`);
+      activeBtn.classList.add('bg-emerald-600', 'text-white', 'shadow-sm');
+      activeBtn.classList.remove('text-gray-500');
+
+      updateFieldMyCountBadge();
+      if (tab === 'data') renderFieldTeamSubmissions();
+      if (tab === 'summary') renderEveningReportSummary();
+    }
+
+    function getMyTeamSubmissions() {
+      if (!appState.activeTeam || !appState.activeForm) return [];
+      const todayStr = new Date().toDateString();
+      return appState.submissions.filter(s =>
+        s.teamUsername === appState.activeTeam.username &&
+        s.formId === appState.activeForm.id &&
+        new Date(s.submittedAt).toDateString() === todayStr
+      );
+    }
+
+    function updateFieldMyCountBadge() {
+      const count = getMyTeamSubmissions().length;
+      document.getElementById('field-my-count-badge').textContent = count;
+    }
+
+    function renderFieldEntryForm() {
+      const container = document.getElementById('field-dynamic-questions');
+      // Only show non-default questions because default questions were already answered once in Shift Setup!
+      const repeatFields = appState.activeForm.fields.filter(f => !f.isDefault);
+
+      if (repeatFields.length === 0) {
+        container.innerHTML = `<p class="text-xs text-gray-500 text-center py-4">All form questions were configured as shift defaults. Tap Submit Entry to log a visit.</p>`;
+        return;
+      }
+
+      container.innerHTML = repeatFields.map(fld => renderSingleQuestionInput(fld, 'entry_')).join('');
+    }
+
+    function renderSingleQuestionInput(fld, prefix) {
+      const reqMark = fld.mandatory ? '<span class="text-iosRed ml-0.5">*</span>' : '';
+      const inputId = `${prefix}${fld.id}`;
+      const isPhoneOrNumber = fld.type === 'number' || /phone|mobile|contact|number/i.test(fld.label);
+      const liveDupCheckAttr = (prefix === 'entry_' && isPhoneOrNumber)
+        ? `oninput="checkLiveDuplicateContactNumber('${fld.id}', this.value)"`
+        : '';
+
+      if (fld.type === 'text') {
+        return `
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1.5">${escapeHtml(fld.label)}${reqMark}</label>
+            <input type="text" id="${inputId}" ${liveDupCheckAttr} placeholder="Enter ${escapeHtml(fld.label)}" class="w-full px-4 py-3 rounded-2xl bg-iosBg text-sm font-medium outline-none focus:ring-2 focus:ring-iosBlue focus:bg-white transition" />
+            ${prefix === 'entry_' && isPhoneOrNumber ? `<p id="dup-warn-${fld.id}" class="hidden text-xs font-bold text-iosRed mt-1.5 flex items-center gap-1"><i class="fa-solid fa-triangle-exclamation"></i><span>Duplicate number! This contact number is already taken in this activity.</span></p>` : ''}
+          </div>
+        `;
+      }
+      if (fld.type === 'number') {
+        return `
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1.5">${escapeHtml(fld.label)}${reqMark}</label>
+            <input type="number" id="${inputId}" ${liveDupCheckAttr} placeholder="Enter number" class="w-full px-4 py-3 rounded-2xl bg-iosBg text-sm font-medium outline-none focus:ring-2 focus:ring-iosBlue focus:bg-white transition" />
+            ${prefix === 'entry_' ? `<p id="dup-warn-${fld.id}" class="hidden text-xs font-bold text-iosRed mt-1.5 flex items-center gap-1"><i class="fa-solid fa-triangle-exclamation"></i><span>Duplicate number! This contact number is already taken in this activity.</span></p>` : ''}
+          </div>
+        `;
+      }
+      if (fld.type === 'radio') {
+        return `
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1.5">${escapeHtml(fld.label)}${reqMark}</label>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              ${fld.options.map(opt => `
+                <label class="cursor-pointer">
+                  <input type="radio" name="${inputId}" value="${escapeHtml(opt)}" class="peer hidden" />
+                  <div class="px-3 py-2.5 rounded-xl bg-iosBg text-gray-700 font-semibold text-xs text-center border border-transparent peer-checked:bg-blue-50 peer-checked:border-iosBlue peer-checked:text-iosBlue transition">
+                    ${escapeHtml(opt)}
+                  </div>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+      if (fld.type === 'checkbox') {
+        return `
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1.5">${escapeHtml(fld.label)}${reqMark}</label>
+            <div class="grid grid-cols-2 gap-2">
+              ${fld.options.map(opt => `
+                <label class="cursor-pointer">
+                  <input type="checkbox" name="${inputId}" value="${escapeHtml(opt)}" class="peer hidden" />
+                  <div class="px-3 py-2.5 rounded-xl bg-iosBg text-gray-700 font-semibold text-xs text-center border border-transparent peer-checked:bg-emerald-50 peer-checked:border-emerald-500 peer-checked:text-emerald-700 transition">
+                    <i class="fa-solid fa-check mr-1 opacity-70"></i>${escapeHtml(opt)}
+                  </div>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+      if (fld.type === 'gps_photo') {
+        return `
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1.5">${escapeHtml(fld.label)} (GPS Photo)${reqMark}</label>
+            <label class="cursor-pointer flex flex-col items-center justify-center border-2 border-dashed border-blue-200 bg-blue-50/40 hover:bg-blue-50 rounded-2xl p-4 transition">
+              <input type="file" id="${inputId}" accept="image/*" capture="environment" onchange="previewFieldPhoto(event, '${inputId}_preview')" class="hidden" />
+              <div id="${inputId}_preview" class="text-center">
+                <i class="fa-solid fa-camera text-xl text-iosBlue mb-1"></i>
+                <p class="text-xs font-bold text-gray-800">Tap to Capture Field Photo</p>
+                <p class="text-[10px] text-gray-500">Auto-captures GPS coordinates</p>
+              </div>
+            </label>
+          </div>
+        `;
+      }
+      if (fld.type === 'video') {
+        return `
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1.5">${escapeHtml(fld.label)} (Video Upload)${reqMark}</label>
+            <input type="file" id="${inputId}" accept="video/*" capture="environment" class="w-full text-xs text-gray-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-purple-50 file:text-iosPurple hover:file:bg-purple-100 bg-iosBg rounded-2xl p-2" />
+          </div>
+        `;
+      }
+      return '';
+    }
+
+    const tempCapturedPhotos = {};
+
+    async function previewFieldPhoto(event, previewContainerId) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const inputId = event.target.id;
+      const gps = await getCurrentGPS();
+      const cleanPhotoUrl = await stampGPSWatermarkOnImage(file, gps, 'Field Photo');
+      tempCapturedPhotos[inputId] = { dataUrl: cleanPhotoUrl, gps };
+
+      document.getElementById(previewContainerId).innerHTML = `
+        <img src="${cleanPhotoUrl}" class="w-28 h-24 rounded-xl object-cover mx-auto border border-gray-200 shadow-sm mb-1" />
+        <p class="text-[11px] font-bold text-emerald-700"><i class="fa-solid fa-check-circle"></i> Photo Ready</p>
+      `;
+    }
+
+    function readQuestionInputValue(fld, prefix) {
+      const inputId = `${prefix}${fld.id}`;
+      if (fld.type === 'text' || fld.type === 'number') {
+        return document.getElementById(inputId)?.value.trim() || '';
+      }
+      if (fld.type === 'radio') {
+        const checked = document.querySelector(`input[name="${inputId}"]:checked`);
+        return checked ? checked.value : '';
+      }
+      if (fld.type === 'checkbox') {
+        const checkedBoxes = document.querySelectorAll(`input[name="${inputId}"]:checked`);
+        return Array.from(checkedBoxes).map(cb => cb.value);
+      }
+      if (fld.type === 'gps_photo') {
+        return tempCapturedPhotos[inputId] || null;
+      }
+      if (fld.type === 'video') {
+        const file = document.getElementById(inputId)?.files?.[0];
+        return file ? file.name : '';
+      }
+      return '';
+    }
+
+    function normalizeContactNumber(rawVal) {
+      const cleaned = String(rawVal || '').trim().replace(/[\s\-()+]/g, '');
+      if (!cleaned) return '';
+      // If 12 digits starting with 91, compare last 10 digits as well
+      if (/^91\d{10}$/.test(cleaned)) return cleaned.slice(2);
+      return cleaned.replace(/^0+/, '') || cleaned;
+    }
+
+    function isDuplicateNumberInSameActivity(fieldId, rawVal) {
+      const norm = normalizeContactNumber(rawVal);
+      if (!norm || !appState.activeForm) return false;
+      const sameActivitySubs = appState.submissions.filter(s => s.formId === appState.activeForm.id);
+      return sameActivitySubs.some(sub => {
+        const existingNorm = normalizeContactNumber(sub.answers?.[fieldId]);
+        return existingNorm && existingNorm === norm;
+      });
+    }
+
+    function checkLiveDuplicateContactNumber(fieldId, rawVal) {
+      const warnEl = document.getElementById(`dup-warn-${fieldId}`);
+      const inputEl = document.getElementById(`entry_${fieldId}`);
+      if (!warnEl || !inputEl) return;
+
+      if (isDuplicateNumberInSameActivity(fieldId, rawVal)) {
+        warnEl.classList.remove('hidden');
+        inputEl.classList.add('ring-2', 'ring-iosRed', 'bg-red-50/40');
+      } else {
+        warnEl.classList.add('hidden');
+        inputEl.classList.remove('ring-2', 'ring-iosRed', 'bg-red-50/40');
+      }
+    }
+
+    async function submitFieldEntry(event) {
+      event.preventDefault();
+      const submitBtn = document.getElementById('field-submit-btn');
+      submitBtn.disabled = true;
+
+      try {
+        const repeatFields = appState.activeForm.fields.filter(f => !f.isDefault);
+        const answers = { ...appState.shiftSession.defaultAnswers };
+        const photos = [];
+
+        // Include attendance photo on first entry of shift if not yet logged
+        if (getMyTeamSubmissions().length === 0 && appState.shiftSession.attendancePhoto) {
+          photos.push({
+            label: 'Shift Attendance',
+            dataUrl: appState.shiftSession.attendancePhoto,
+            gpsText: `${appState.shiftSession.attendanceGps.lat.toFixed(5)}, ${appState.shiftSession.attendanceGps.lng.toFixed(5)}`
+          });
+        }
+
+        for (const fld of repeatFields) {
+          const val = readQuestionInputValue(fld, 'entry_');
+          if (fld.mandatory && (!val || (Array.isArray(val) && val.length === 0))) {
+            showToast(`Please fill mandatory field: ${fld.label}`, 'error');
+            submitBtn.disabled = false;
+            return;
+          }
+
+          if (fld.type === 'gps_photo') {
+            if (val && val.dataUrl) {
+              photos.push({
+                label: fld.label,
+                dataUrl: val.dataUrl,
+                gpsText: `${val.gps.lat.toFixed(5)}, ${val.gps.lng.toFixed(5)}`
+              });
+              answers[fld.id] = 'Photo Captured';
+            }
+          } else {
+            answers[fld.id] = val;
+          }
+        }
+
+        // Check for duplicate contact/number entries within the same activity
+        const contactOrNumberFields = appState.activeForm.fields.filter(
+          f => f.type === 'number' || /phone|mobile|contact|number/i.test(f.label)
+        );
+        if (contactOrNumberFields.length > 0) {
+          for (const numFld of contactOrNumberFields) {
+            const enteredNum = String(answers[numFld.id] || '').trim();
+            if (!enteredNum) continue;
+            if (isDuplicateNumberInSameActivity(numFld.id, enteredNum)) {
+              checkLiveDuplicateContactNumber(numFld.id, enteredNum);
+              showToast(`Duplicate number (${enteredNum})! This number was already entered in this activity.`, 'error');
+              submitBtn.disabled = false;
+              return;
+            }
+          }
+        }
+
+        const gps = appState.latestEntryGps || (await getCurrentGPS());
+        const online = isDeviceOnline();
+
+        const newRecord = {
+          id: 'sub_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          formId: appState.activeForm.id,
+          activityName: appState.activeForm.activityName,
+          teamUsername: appState.activeTeam.username,
+          promoterName: appState.shiftSession.promoterName,
+          answers,
+          photos,
+          gps,
+          submittedAt: new Date().toISOString(),
+          syncStatus: online ? 'synced' : 'pending'
+        };
+
+        appState.submissions.push(newRecord);
+        await persistToLocalDB();
+
+        if (online && supabaseClient) {
+          const { error } = await supabaseClient.from('iin_submissions').upsert([{
+            id: newRecord.id,
+            form_id: newRecord.formId,
+            activity_name: newRecord.activityName,
+            team_username: newRecord.teamUsername,
+            promoter_name: newRecord.promoterName,
+            answers: newRecord.answers || {},
+            photos: newRecord.photos || [],
+            gps: newRecord.gps || null,
+            submitted_at: newRecord.submittedAt
+          }], { onConflict: 'id' });
+
+          if (error) {
+            newRecord.syncStatus = 'pending';
+            await localforage.setItem('iin_submissions', appState.submissions);
+            updateNetworkStatusUI();
+          }
+        }
+
+        // Reset form inputs for next rapid entry
+        document.getElementById('field-entry-form').reset();
+        Object.keys(tempCapturedPhotos).forEach(k => delete tempCapturedPhotos[k]);
+        renderFieldEntryForm();
+        updateFieldMyCountBadge();
+        refreshLiveEntryGPS();
+
+        showToast(
+          newRecord.syncStatus === 'synced'
+            ? (supabaseClient ? 'Entry saved to Supabase Cloud!' : 'Entry saved & synced!')
+            : 'No internet: Saved locally & queued for Supabase auto-sync!',
+          newRecord.syncStatus === 'synced' ? 'success' : 'warning'
+        );
+      } finally {
+        submitBtn.disabled = false;
+      }
+    }
+
+    // --- FIELD TAB B: DATA TABLE ---
+    function renderFieldTeamSubmissions() {
+      const mySubs = getMyTeamSubmissions();
+      document.getElementById('field-data-promoter-label').textContent = appState.shiftSession?.promoterName || 'you';
+      document.getElementById('field-data-total-pill').textContent = `${mySubs.length} Entries`;
+
+      const container = document.getElementById('field-submissions-list');
+      if (mySubs.length === 0) {
+        container.innerHTML = `<p class="p-8 text-center text-xs text-gray-400">No entries submitted yet today.</p>`;
+        return;
+      }
+
+      const displayFields = appState.activeForm.fields.filter(f => f.type !== 'gps_photo' && f.type !== 'video');
+
+      let tableHtml = `
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="bg-iosBg text-gray-600 font-bold border-b border-gray-200">
+                <th class="p-3 whitespace-nowrap">#</th>
+                <th class="p-3 whitespace-nowrap">Time</th>
+                ${displayFields.map(f => `<th class="p-3 whitespace-nowrap">${escapeHtml(f.label)}</th>`).join('')}
+                <th class="p-3 whitespace-nowrap">GPS</th>
+                <th class="p-3 whitespace-nowrap">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+      `;
+
+      mySubs.slice().reverse().forEach((sub, idx) => {
+        const rowNum = mySubs.length - idx;
+        tableHtml += `
+          <tr class="hover:bg-gray-50">
+            <td class="p-3 font-bold text-gray-500">${rowNum}</td>
+            <td class="p-3 whitespace-nowrap text-gray-700">${new Date(sub.submittedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</td>
+            ${displayFields.map(f => {
+              const val = sub.answers?.[f.id];
+              const str = Array.isArray(val) ? val.join(', ') : (val || '-');
+              return `<td class="p-3 whitespace-nowrap font-medium text-gray-900">${escapeHtml(String(str))}</td>`;
+            }).join('')}
+            <td class="p-3 whitespace-nowrap text-[11px] text-gray-500">
+              ${sub.gps ? `${sub.gps.lat.toFixed(4)}, ${sub.gps.lng.toFixed(4)}` : '-'}
+            </td>
+            <td class="p-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${sub.syncStatus === 'synced' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
+                ${sub.syncStatus === 'synced' ? 'Synced' : 'Offline Saved'}
+              </span>
+            </td>
+          </tr>
+        `;
+      });
+
+      tableHtml += `</tbody></table></div>`;
+      container.innerHTML = tableHtml;
+    }
+
+    // --- FIELD TAB C: SUMMARY ("EVENING REPORT") & CLOSING PHOTO ---
+    function renderEveningReportSummary() {
+      const mySubs = getMyTeamSubmissions();
+      document.getElementById('evening-report-date').textContent = new Date().toLocaleDateString();
+      document.getElementById('evening-report-activity').textContent = appState.activeForm?.activityName || '';
+      document.getElementById('evening-total-count').textContent = mySubs.length;
+
+      const summaryFields = appState.activeForm.fields.filter(f => f.isSummary);
+      const container = document.getElementById('evening-summary-cards');
+
+      if (summaryFields.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-4 shadow-ios text-xs text-gray-500 text-center">
+            No fields were marked as "Summary Option" in Form Create. Total entries count is shown above.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = summaryFields.map(fld => {
+        const counts = {};
+        if (fld.options && fld.options.length) {
+          fld.options.forEach(opt => { counts[opt] = 0; });
+        }
+
+        mySubs.forEach(sub => {
+          const val = sub.answers?.[fld.id];
+          if (Array.isArray(val)) {
+            val.forEach(v => { counts[v] = (counts[v] || 0) + 1; });
+          } else if (val) {
+            counts[val] = (counts[val] || 0) + 1;
+          }
+        });
+
+        return `
+          <div class="bg-white rounded-[22px] p-4 shadow-ios">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-gray-500 mb-3">${escapeHtml(fld.label)} Breakdown</h4>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              ${Object.entries(counts).map(([opt, cnt]) => `
+                <div class="bg-iosBg rounded-2xl p-3 text-center">
+                  <div class="text-2xl font-black text-gray-900">${cnt}</div>
+                  <div class="text-xs font-semibold text-gray-600 mt-0.5">${escapeHtml(opt)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function copyEveningReportText() {
+      const mySubs = getMyTeamSubmissions();
+      const summaryFields = appState.activeForm.fields.filter(f => f.isSummary);
+      let text = `*EVENING REPORT — insight india NETWORK*\n`;
+      text += `Activity: ${appState.activeForm.activityName}\n`;
+      text += `Promoter: ${appState.shiftSession.promoterName} (@${appState.activeTeam.username})\n`;
+      text += `Date: ${new Date().toLocaleDateString()}\n`;
+      text += `Total Count: ${mySubs.length}\n`;
+
+      summaryFields.forEach(fld => {
+        const counts = {};
+        (fld.options || []).forEach(opt => { counts[opt] = 0; });
+        mySubs.forEach(sub => {
+          const val = sub.answers?.[fld.id];
+          if (Array.isArray(val)) val.forEach(v => { counts[v] = (counts[v] || 0) + 1; });
+          else if (val) counts[val] = (counts[val] || 0) + 1;
+        });
+        text += `\n*${fld.label}:*\n`;
+        Object.entries(counts).forEach(([k, v]) => {
+          text += `- ${k}: ${v}\n`;
+        });
+      });
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Evening Report copied! Paste directly in WhatsApp.', 'success');
+    }
+
+    async function handleClosingPhotoUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const gps = await getCurrentGPS();
+      const cleanPhotoUrl = await stampGPSWatermarkOnImage(file, gps, 'Closing Photo');
+      appState.shiftSession.closingPhoto = cleanPhotoUrl;
+      appState.shiftSession.closingGps = gps;
+
+      // Attach closing photo to latest submission of today's shift so it exports in PPT
+      const mySubs = getMyTeamSubmissions();
+      if (mySubs.length > 0) {
+        const latestSub = mySubs[mySubs.length - 1];
+        latestSub.photos = latestSub.photos || [];
+        latestSub.photos.push({
+          label: 'Shift Closing Photo',
+          dataUrl: cleanPhotoUrl,
+          gpsText: `${gps.lat.toFixed(5)}, ${gps.lng.toFixed(5)}`
+        });
+        await persistToLocalDB();
+      }
+
+      document.getElementById('closing-photo-badge').textContent = 'Captured';
+      document.getElementById('closing-photo-badge').className = 'px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold';
+      document.getElementById('closing-photo-preview-box').innerHTML = `
+        <img src="${cleanPhotoUrl}" class="w-28 h-24 rounded-2xl object-cover mx-auto border-2 border-orange-500 shadow-sm mb-1.5" />
+        <p class="text-xs font-bold text-emerald-700"><i class="fa-solid fa-circle-check"></i> Closing Photo Saved</p>
+        <p class="text-[10px] text-gray-500">GPS: ${gps.lat.toFixed(5)}, ${gps.lng.toFixed(5)}</p>
+      `;
+      showToast('Shift Closing Photo captured!', 'success');
+    }
+
+    // ==================== GPS & CLEAN IMAGE PROCESSING ====================
+    function getCurrentGPS() {
+      return new Promise(resolve => {
+        if (!navigator.geolocation) {
+          resolve({ lat: 17.3850, lng: 78.4867 });
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          pos => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+          () => resolve({ lat: 17.3850, lng: 78.4867 }),
+          { enableHighAccuracy: true, timeout: 4500 }
+        );
+      });
+    }
+
+    function stampGPSWatermarkOnImage(file, gps, labelText) {
+      return new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const maxDim = 900;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            // Render clean original photo with zero GPS text or overlays
+            ctx.drawImage(img, 0, 0, w, h);
+
+            resolve(canvas.toDataURL('image/jpeg', 0.88));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ==================== ADMIN DATA TABLE RENDERER ====================
+    // Override/ensure structured table columns match Field Team Portal
+    const _origRenderAdminDataSection = renderAdminDataSection;
+    renderAdminDataSection = function () {
+      const filtered = getFilteredSubmissions();
+      document.getElementById('admin-records-badge').textContent = `${filtered.length} Records`;
+
+      const container = document.getElementById('admin-data-table-container');
+      if (filtered.length === 0) {
+        container.innerHTML = `<p class="p-10 text-center text-xs text-gray-400">No matching field records found.</p>`;
+        return;
+      }
+      // Collect unique non-media fields across filtered forms (or matched records)
+      const activityFilter = document.getElementById('admin-data-activity-filter').value;
+      const matchedFormIds = new Set(filtered.map(s => s.formId));
+      const relevantForms = activityFilter === 'ALL'
+        ? appState.forms.filter(f => matchedFormIds.has(f.id))
+        : appState.forms.filter(f => f.id === activityFilter);
+
+      const fieldColumns = [];
+      const seenLabels = new Set();
+      relevantForms.forEach(form => {
+        form.fields.forEach(fld => {
+          if (fld.type !== 'gps_photo' && fld.type !== 'video' && !seenLabels.has(fld.label)) {
+            seenLabels.add(fld.label);
+            fieldColumns.push(fld);
+          }
+        });
+      });
+
+      let html = `
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="bg-iosBg text-gray-600 font-bold border-b border-gray-200">
+              <th class="p-3 whitespace-nowrap">Date / Time</th>
+              <th class="p-3 whitespace-nowrap">Activity Name</th>
+              <th class="p-3 whitespace-nowrap">Promoter / Team</th>
+              ${fieldColumns.map(f => `<th class="p-3 whitespace-nowrap">${escapeHtml(f.label)}</th>`).join('')}
+              <th class="p-3 whitespace-nowrap">Photos</th>
+              <th class="p-3 whitespace-nowrap">GPS Location</th>
+              <th class="p-3 whitespace-nowrap">Status</th>
+              <th class="p-3 text-right whitespace-nowrap">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+      `;
+
+      filtered.slice().reverse().forEach(sub => {
+        const form = appState.forms.find(f => f.id === sub.formId);
+        const photoThumbs = (sub.photos || []).map(p => `
+          <img src="${p.dataUrl}" title="${escapeHtml(p.label)}" class="w-9 h-9 rounded-lg object-cover border border-gray-200 inline-block mr-1" />
+        `).join('');
+
+        html += `
+          <tr class="hover:bg-gray-50/80 transition">
+            <td class="p-3 whitespace-nowrap">
+              <div class="font-semibold text-gray-800">${new Date(sub.submittedAt).toLocaleDateString()}</div>
+              <div class="text-[11px] text-gray-400">${new Date(sub.submittedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+            </td>
+            <td class="p-3 whitespace-nowrap font-bold text-gray-900">${escapeHtml(sub.activityName)}</td>
+            <td class="p-3 whitespace-nowrap">
+              <div class="font-semibold text-gray-800">${escapeHtml(sub.promoterName)}</div>
+              <div class="text-[11px] text-gray-400">@${escapeHtml(sub.teamUsername)}</div>
+            </td>
+            ${fieldColumns.map(colFld => {
+              const matchedFld = form?.fields.find(x => x.label === colFld.label);
+              const val = matchedFld ? sub.answers?.[matchedFld.id] : '';
+              const displayVal = Array.isArray(val) ? val.join(', ') : (val || '-');
+              return `<td class="p-3 whitespace-nowrap text-gray-800">${escapeHtml(String(displayVal))}</td>`;
+            }).join('')}
+            <td class="p-3 whitespace-nowrap">${photoThumbs || '<span class="text-gray-400">-</span>'}</td>
+            <td class="p-3 whitespace-nowrap text-[11px] text-gray-500">
+              ${sub.gps ? `${sub.gps.lat.toFixed(4)}, ${sub.gps.lng.toFixed(4)}` : '-'}
+            </td>
+            <td class="p-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${sub.syncStatus === 'synced' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
+                ${sub.syncStatus === 'synced' ? 'Synced' : 'Local Queue'}
+              </span>
+            </td>
+            <td class="p-3 text-right whitespace-nowrap">
+              <button onclick="openEditModal('${sub.id}')" class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-iosBlue font-semibold text-xs mr-1">
+                <i class="fa-solid fa-pen-to-square"></i> Edit
+              </button>
+              <button onclick="deleteSubmission('${sub.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-iosRed font-semibold text-xs">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      });
+
+      html += `</tbody></table>`;
+      container.innerHTML = html;
+    };
+
+    // ==================== DEMO SEED DATA & UTILITIES ====================
+    async function seedDemoDataIfEmpty(force = false) {
+      if (!force && appState.forms.length > 0) return;
+
+      const demoFormId = 'form_demo_hyd_1';
+      const demoForm = {
+        id: demoFormId,
+        activityName: 'Hyderabad Mall Activation',
+        description: 'Weekend Consumer Engagement & Lead Generation',
+        createdAt: new Date().toISOString(),
+        fields: [
+          { id: 'fld_city', label: 'Location / Mall Name', type: 'text', options: [], mandatory: true, isSummary: false, isDefault: true },
+          { id: 'fld_cust_name', label: 'Customer Name', type: 'text', options: [], mandatory: true, isSummary: false, isDefault: false },
+          { id: 'fld_phone', label: 'Mobile Number', type: 'number', options: [], mandatory: true, isSummary: false, isDefault: false },
+          { id: 'fld_lead_status', label: 'Lead Status', type: 'radio', options: ['Hot', 'Warm', 'Cold'], mandatory: true, isSummary: true, isDefault: false },
+          { id: 'fld_photo', label: 'Customer Interaction Photo', type: 'gps_photo', options: [], mandatory: false, isSummary: false, isDefault: false }
+        ]
+      };
+
+      const demoTeam = {
+        id: 'team_demo_1',
+        username: 'team1',
+        password: '1234',
+        formId: demoFormId
+      };
+
+      // Create clean sample photo placeholder without GPS overlay text
+      const sampleCanvas = document.createElement('canvas');
+      sampleCanvas.width = 640;
+      sampleCanvas.height = 420;
+      const sctx = sampleCanvas.getContext('2d');
+      sctx.fillStyle = '#1E293B';
+      sctx.fillRect(0, 0, 640, 420);
+      sctx.fillStyle = '#38BDF8';
+      sctx.font = 'bold 28px sans-serif';
+      sctx.fillText('insight india NETWORK', 40, 195);
+      sctx.fillStyle = '#E2E8F0';
+      sctx.font = '18px sans-serif';
+      sctx.fillText('Field Activation Photo', 40, 235);
+      const samplePhotoUrl = sampleCanvas.toDataURL('image/jpeg', 0.88);
+
+      const now = new Date().toISOString();
+      const sampleSubs = [
+        {
+          id: 'sub_demo_1',
+          formId: demoFormId,
+          activityName: demoForm.activityName,
+          teamUsername: 'team1',
+          promoterName: 'Ravi Kumar',
+          answers: {
+            fld_city: 'Inorbit Mall, Madhapur',
+            fld_cust_name: 'Ananya Sharma',
+            fld_phone: '9876543210',
+            fld_lead_status: 'Hot'
+          },
+          photos: [{ label: 'Customer Interaction Photo', dataUrl: samplePhotoUrl, gpsText: '17.4348, 78.3866' }],
+          gps: { lat: 17.4348, lng: 78.3866 },
+          submittedAt: now,
+          syncStatus: 'synced'
+        },
+        {
+          id: 'sub_demo_2',
+          formId: demoFormId,
+          activityName: demoForm.activityName,
+          teamUsername: 'team1',
+          promoterName: 'Ravi Kumar',
+          answers: {
+            fld_city: 'Inorbit Mall, Madhapur',
+            fld_cust_name: 'Karthik Reddy',
+            fld_phone: '9123456789',
+            fld_lead_status: 'Warm'
+          },
+          photos: [{ label: 'Customer Interaction Photo', dataUrl: samplePhotoUrl, gpsText: '17.4351, 78.3870' }],
+          gps: { lat: 17.4351, lng: 78.3870 },
+          submittedAt: now,
+          syncStatus: 'synced'
+        }
+      ];
+
+      appState.forms = [demoForm];
+      appState.teams = [demoTeam];
+      appState.submissions = sampleSubs;
+      await persistToLocalDB();
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const styles = {
+        success: 'bg-gray-900 text-white border-gray-700',
+        warning: 'bg-amber-600 text-white border-amber-500',
+        error: 'bg-iosRed text-white border-red-500'
+      };
+      const icons = {
+        success: 'fa-circle-check text-emerald-400',
+        warning: 'fa-triangle-exclamation text-white',
+        error: 'fa-circle-xmark text-white'
+      };
+
+      toast.className = `${styles[type] || styles.success} px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-semibold flex items-center gap-2.5 fade-in pointer-events-auto`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.success}"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 3200);
+    }
+  </script>
+</body>
+</html>
